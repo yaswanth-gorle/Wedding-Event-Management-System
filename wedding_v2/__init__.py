@@ -19,12 +19,16 @@ def create_app(config_class=Config):
     login_manager.init_app(app)
     mail.init_app(app)
 
-    # Ensure upload directories exist
+    # Ensure upload directories exist (skip gracefully on read-only filesystems)
     with app.app_context():
-        os.makedirs(os.path.join(app.root_path, app.config['UPLOAD_FOLDER'], 'halls'), exist_ok=True)
-        os.makedirs(os.path.join(app.root_path, app.config['UPLOAD_FOLDER'], 'users'), exist_ok=True)
-        os.makedirs(os.path.join(app.root_path, app.config['UPLOAD_FOLDER'], 'decorations'), exist_ok=True)
-        os.makedirs(os.path.join(app.root_path, app.config['UPLOAD_FOLDER'], 'vendors'), exist_ok=True)
+        upload_base = app.config['UPLOAD_FOLDER']
+        if not os.path.isabs(upload_base):
+            upload_base = os.path.join(app.root_path, upload_base)
+        for subdir in ('halls', 'users', 'decorations', 'vendors'):
+            try:
+                os.makedirs(os.path.join(upload_base, subdir), exist_ok=True)
+            except OSError:
+                pass
 
     # Register Blueprints
     from .routes.auth import auth_bp

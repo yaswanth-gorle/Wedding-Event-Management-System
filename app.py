@@ -3,22 +3,30 @@ Smart Wedding - Main Entry Point
 Run with: python app.py
 """
 import os
+import shutil
 import sys
 import traceback
 from datetime import datetime
 
 # --- BOOT LOGGING ---
+IS_VERCEL = bool(os.environ.get('VERCEL') or os.environ.get('VERCEL_ENV'))
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
-LOG_FILE = os.path.join(BASE_DIR, "RUN_LOG.txt")
+LOG_FILE = '/tmp/RUN_LOG.txt' if IS_VERCEL else os.path.join(BASE_DIR, "RUN_LOG.txt")
 
 def log(msg):
     line = f"[{datetime.now()}] {msg}\n"
-    with open(LOG_FILE, "a") as f:
-        f.write(line)
+    try:
+        with open(LOG_FILE, "a") as f:
+            f.write(line)
+    except OSError:
+        pass
     print(line.strip())
 
-with open(LOG_FILE, "w") as f:
-    f.write(f"=== RUN.PY STARTUP {datetime.now()} ===\n")
+try:
+    with open(LOG_FILE, "w") as f:
+        f.write(f"=== RUN.PY STARTUP {datetime.now()} ===\n")
+except OSError:
+    pass
 
 log("Loading modular app package...")
 
@@ -125,9 +133,26 @@ def setup_db():
             db.session.commit()
             log("Sample decoration packages seeded.")
 
+def _prepare_vercel_sqlite():
+    """Copy bundled SQLite DB to writable /tmp on Vercel if no DATABASE_URL is set."""
+    if not IS_VERCEL or os.environ.get('DATABASE_URL'):
+        return
+    tmp_db = '/tmp/smartwedding.db'
+    bundled_db = os.path.join(BASE_DIR, 'instance', 'smartwedding.db')
+    if not os.path.exists(tmp_db) and os.path.exists(bundled_db):
+        try:
+            shutil.copy2(bundled_db, tmp_db)
+            log("Copied bundled database to /tmp/smartwedding.db.")
+        except OSError as e:
+            log(f"Could not copy bundled database: {e}")
+
 # ------------------------------------------------------------------
 # Startup
 # ------------------------------------------------------------------
+if IS_VERCEL:
+    _prepare_vercel_sqlite()
+    setup_db()
+
 if __name__ == '__main__':
     try:
         setup_db()
