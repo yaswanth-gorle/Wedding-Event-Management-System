@@ -1,0 +1,354 @@
+{% include 'shared/navbar.html' %}
+<div class="container mt-5">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-lg-3 mb-4">
+            <div class="sidebar-card text-center">
+                <div class="avatar-circle">
+                    <!-- Get initials -->
+                    {{ current_user.name.split(' ')[0][0] }}{% if current_user.name.split(' ')|length > 1 %}{{
+                    current_user.name.split(' ')[1][0] }}{% endif %}
+                </div>
+                <h5 class="fw-bold mb-1">{{ current_user.name }}</h5>
+                <p class="text-muted small mb-0">{{ current_user.email }}</p>
+
+                <ul class="sidebar-menu text-start">
+                    <li>
+                        <a href="{{ url_for('main.customer_dashboard') }}" class="active">
+                            <i class="far fa-calendar-alt"></i> My Bookings
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('main.my_events') }}">
+                            <i class="fas fa-glass-cheers"></i> My Events
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('customer.my_invitations') }}">
+                            <i class="far fa-envelope"></i> Digital Invitations
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('main.view_notifications') }}">
+                            <i class="far fa-bell"></i> Notifications
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('main.edit_profile') }}">
+                            <i class="fas fa-cog"></i> Settings
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('main.help_support') }}">
+                            <i class="far fa-question-circle"></i> Help & Support
+                        </a>
+                    </li>
+                    <li class="mt-4 pt-3 border-top">
+                        <a href="{{ url_for('auth.logout') }}" class="text-danger">
+                            <i class="fas fa-sign-out-alt"></i> Sign Out
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-lg-9">
+            <h2 class="font-heading mb-1">My Bookings</h2>
+            <p class="text-muted mb-4">Manage your wedding bookings and view history</p>
+
+            <!-- Stats -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-3 col-6">
+                    <div class="stat-card-premium d-flex align-items-center gap-3">
+                        <div class="stat-icon-circle bg-gold-light">
+                            <i class="far fa-calendar-alt"></i>
+                        </div>
+                        <div>
+                            <div class="stat-label-new">Upcoming</div>
+                            <div class="stat-number-new">{{ stats.upcoming }}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="stat-card-premium d-flex align-items-center gap-3">
+                        <div class="stat-icon-circle bg-success-light">
+                            <i class="fas fa-building"></i>
+                        </div>
+                        <div>
+                            <div class="stat-label-new">Booked Halls</div>
+                            <div class="stat-number-new">{{ stats.completed }}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="stat-card-premium d-flex align-items-center gap-3">
+                        <div class="stat-icon-circle bg-info-light">
+                            <i class="fas fa-wallet"></i>
+                        </div>
+                        <div>
+                            <div class="stat-label-new">Total Spent</div>
+                            <div class="stat-number-new">₹{{ stats.spent }}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="stat-card-premium d-flex align-items-center gap-3">
+                        <div class="stat-icon-circle bg-warning-light">
+                            <i class="fas fa-piggy-bank"></i>
+                        </div>
+                        <div>
+                            <div class="stat-label-new">Saved</div>
+                            <div class="stat-number-new text-gold">₹{{ stats.saved }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {% set upcoming_bookings = bookings | selectattr("booking_date", ">=", today) | selectattr("status", "in",
+            ["Pending", "Confirmed"]) | list %}
+            {% set past_bookings = bookings | selectattr("booking_date", "<", today) | selectattr("status", "in" ,
+                ["Pending", "Confirmed" ]) | list %} {% set cancelled_bookings=bookings | selectattr("status", "equalto"
+                , "Cancelled" ) | list %} <!-- Toggle Pills -->
+                <div class="custom-pills mb-4">
+                    <a href="#" class="custom-pill active" id="btnUpcoming"
+                        onclick="switchTab('upcoming'); return false;">Upcoming ({{ upcoming_bookings|length }})</a>
+                    <a href="#" class="custom-pill" id="btnPast" onclick="switchTab('past'); return false;">Past ({{
+                        past_bookings|length }})</a>
+                    <a href="#" class="custom-pill text-danger" id="btnCancelled"
+                        onclick="switchTab('cancelled'); return false;" style="margin-left: 10px;">Cancelled ({{
+                        cancelled_bookings|length }})</a>
+                </div>
+
+                <!-- Bookings List -->
+                <div id="sectionUpcoming">
+                    {% for booking in upcoming_bookings %}
+                    <div class="booking-card">
+                        {% if booking.hall.image %}
+                        <img src="{% if booking.hall.image.startswith('http') %}{{ booking.hall.image }}{% else %}{{ url_for('static', filename='uploads/halls/' ~ booking.hall.image) }}{% endif %}"
+                            alt="{{ booking.hall.name }}" class="booking-image">
+                        {% else %}
+                        <img src="{{ url_for('static', filename='images/default.png') }}" class="booking-image">
+                        {% endif %}
+
+                        <div class="booking-content">
+                            <div class="booking-status-badge badge-{{ booking.status.lower() }}">
+                                {{ booking.status }}
+                            </div>
+
+                            <h3 class="booking-title">
+                                {% if booking.function_type %}
+                                    {{ booking.function_type }} {% if booking.host_names %}({{ booking.host_names }}){% endif %}
+                                {% else %}
+                                    {{ current_user.name.split(' ')[0] }}'s Wedding
+                                {% endif %}
+                            </h3>
+                            <div class="booking-subtitle">{{ booking.hall.name }}</div>
+
+                            <div class="booking-meta">
+                                <span><i class="far fa-calendar-alt text-muted me-2"></i> {{ booking.formatted_date
+                                    }}</span>
+                                <span><i class="fas fa-map-marker-alt text-muted me-2"></i> {{ booking.hall.location or
+                                    'Mumbai' }}</span>
+                            </div>
+
+                            <div class="badge-tags">
+                                <span class="badge-tag"><i class="fas fa-building text-muted me-1"></i> Venue</span>
+                                {% if booking.catering_id %}
+                                <span class="badge-tag"><i class="fas fa-utensils text-muted me-1"></i> Catering</span>
+                                {% endif %}
+                                {% if booking.decoration_id %}
+                                <span class="badge-tag"><i class="fas fa-star text-muted me-1"></i> Decoration</span>
+                                {% endif %}
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-end mt-4">
+                                <div>
+                                    <div class="total-amount-label">Total Amount</div>
+                                    {% set total = booking.hall.price %}
+                                    {% if booking.catering %}{% set total = total + booking.catering.price * 200 %}{%
+                                    endif %}
+                                    {% if booking.decoration %}{% set total = total + booking.decoration.price %}{%
+                                    endif %}
+                                    <div class="total-amount-value">₹{{ '{:,.0f}'.format(total) }}</div>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    {% if booking.status == 'Pending' %}
+                                    <a href="{{ url_for('main.booking_details', booking_id=booking.id) }}"
+                                        class="btn btn-primary btn-view-details" style="background: var(--gold); border: none;"><i
+                                            class="fas fa-credit-card me-2"></i> Pay Now</a>
+                                    {% else %}
+                                    <a href="{{ url_for('main.booking_details', booking_id=booking.id) }}" class="btn btn-invoice"><i class="fas fa-download me-2"></i> Invoice</a>
+                                    {% endif %}
+                                    <a href="{{ url_for('main.edit_booking', booking_id=booking.id) }}" class="btn btn-edit-booking"><i class="fas fa-edit me-1"></i> Edit</a>
+                                    <a href="{{ url_for('main.booking_details', booking_id=booking.id) }}"
+                                        class="btn btn-view-details">View Details &rarr;</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <p class="text-muted">No upcoming bookings. <a href="{{ url_for('main.view_halls') }}">Book a hall
+                                now!</a></p>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Past Bookings List -->
+                <div id="sectionPast" style="display: none;">
+                    {% for booking in past_bookings %}
+                    <div class="booking-card" style="opacity: 0.85;">
+                        {% if booking.hall.image %}
+                        <img src="{% if booking.hall.image.startswith('http') %}{{ booking.hall.image }}{% else %}{{ url_for('static', filename='uploads/halls/' ~ booking.hall.image) }}{% endif %}"
+                            alt="{{ booking.hall.name }}" class="booking-image" style="filter: grayscale(1);">
+                        {% else %}
+                        <img src="{{ url_for('static', filename='images/default.png') }}" class="booking-image">
+                        {% endif %}
+
+                        <div class="booking-content">
+                            <div class="booking-status-badge badge-{{ booking.status.lower() }}">
+                                {{ booking.status }}
+                            </div>
+
+                            <h3 class="booking-title">
+                                {% if booking.function_type %}
+                                    {{ booking.function_type }} {% if booking.host_names %}({{ booking.host_names }}){% endif %}
+                                {% else %}
+                                    {{ current_user.name.split(' ')[0] }}'s Wedding
+                                {% endif %}
+                            </h3>
+                            <div class="booking-subtitle">{{ booking.hall.name }}</div>
+
+                            <div class="booking-meta">
+                                <span><i class="far fa-calendar-alt text-muted me-2"></i> {{ booking.formatted_date
+                                    }}</span>
+                                <span><i class="fas fa-map-marker-alt text-muted me-2"></i> {{ booking.hall.location or
+                                    'Mumbai' }}</span>
+                            </div>
+
+                            <div class="badge-tags">
+                                <span class="badge-tag"><i class="fas fa-building text-muted me-1"></i> Venue</span>
+                                {% if booking.catering_id %}
+                                <span class="badge-tag"><i class="fas fa-utensils text-muted me-1"></i> Catering</span>
+                                {% endif %}
+                                {% if booking.decoration_id %}
+                                <span class="badge-tag"><i class="fas fa-star text-muted me-1"></i> Decoration</span>
+                                {% endif %}
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-end mt-4">
+                                <div>
+                                    <div class="total-amount-label">Total Amount</div>
+                                    {% set total = booking.hall.price %}
+                                    {% if booking.catering %}{% set total = total + booking.catering.price * 200 %}{%
+                                    endif %}
+                                    {% if booking.decoration %}{% set total = total + booking.decoration.price %}{%
+                                    endif %}
+                                    <div class="total-amount-value">₹{{ '{:,.0f}'.format(total) }}</div>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <a href="{{ url_for('main.booking_details', booking_id=booking.id) }}"
+                                        class="btn btn-invoice">View Details &rarr;</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <p class="text-muted">No past bookings.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Cancelled Bookings List -->
+                <div id="sectionCancelled" style="display: none;">
+                    {% for booking in cancelled_bookings %}
+                    <div class="booking-card" style="opacity: 0.7; border-left: 4px solid #dc3545;">
+                        {% if booking.hall.image %}
+                        <img src="{% if booking.hall.image.startswith('http') %}{{ booking.hall.image }}{% else %}{{ url_for('static', filename='uploads/halls/' ~ booking.hall.image) }}{% endif %}"
+                            alt="{{ booking.hall.name }}" class="booking-image" style="filter: grayscale(1);">
+                        {% else %}
+                        <img src="{{ url_for('static', filename='images/default.png') }}" class="booking-image">
+                        {% endif %}
+
+                        <div class="booking-content">
+                            <div class="booking-status-badge badge-{{ booking.status.lower() }}">
+                                {{ booking.status }}
+                            </div>
+
+                            <h3 class="booking-title text-muted">
+                                {% if booking.function_type %}
+                                    {{ booking.function_type }} {% if booking.host_names %}({{ booking.host_names }}){% endif %}
+                                {% else %}
+                                    {{ current_user.name.split(' ')[0] }}'s Wedding
+                                {% endif %}
+                            </h3>
+                            <div class="booking-subtitle">{{ booking.hall.name }}</div>
+
+                            <div class="booking-meta">
+                                <span><i class="far fa-calendar-alt text-muted me-2"></i> <del>{{ booking.formatted_date
+                                        }}</del></span>
+                                <span><i class="fas fa-map-marker-alt text-muted me-2"></i> {{ booking.hall.location or
+                                    'Mumbai' }}</span>
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-end mt-4">
+                                <div>
+                                    <div class="total-amount-label">Amount (Cancelled)</div>
+                                    {% set total = booking.hall.price %}
+                                    {% if booking.catering %}{% set total = total + booking.catering.price * 200 %}{%
+                                    endif %}
+                                    {% if booking.decoration %}{% set total = total + booking.decoration.price %}{%
+                                    endif %}
+                                    <div class="total-amount-value text-muted">₹{{ '{:,.0f}'.format(total) }}</div>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <a href="{{ url_for('main.booking_details', booking_id=booking.id) }}"
+                                        class="btn btn-invoice">View Details &rarr;</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <p class="text-muted">No cancelled bookings.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Tab Switching Logic -->
+                <script>
+                    function switchTab(tab) {
+                        const btnUpcoming = document.getElementById('btnUpcoming');
+                        const btnPast = document.getElementById('btnPast');
+                        const btnCancelled = document.getElementById('btnCancelled');
+                        const sectionUpcoming = document.getElementById('sectionUpcoming');
+                        const sectionPast = document.getElementById('sectionPast');
+                        const sectionCancelled = document.getElementById('sectionCancelled');
+
+                        // Hide all
+                        btnUpcoming.classList.remove('active');
+                        btnPast.classList.remove('active');
+                        btnCancelled.classList.remove('active');
+                        sectionUpcoming.style.display = 'none';
+                        sectionPast.style.display = 'none';
+                        sectionCancelled.style.display = 'none';
+
+                        if (tab === 'upcoming') {
+                            btnUpcoming.classList.add('active');
+                            sectionUpcoming.style.display = 'block';
+                        } else if (tab === 'past') {
+                            btnPast.classList.add('active');
+                            sectionPast.style.display = 'block';
+                        } else if (tab === 'cancelled') {
+                            btnCancelled.classList.add('active');
+                            sectionCancelled.style.display = 'block';
+                        }
+                    }
+                </script>
+
+        </div>
+    </div>
+</div>
+{% include 'shared/footer.html' %}

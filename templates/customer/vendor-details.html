@@ -1,0 +1,211 @@
+{% include 'shared/navbar.html' %}
+<div class="container mt-5 mb-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('main.view_vendors') }}"
+                    class="text-decoration-none text-muted">Marketplace</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('main.view_vendors', category=vendor.category) }}"
+                    class="text-decoration-none text-muted">{{ vendor.category }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ vendor.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row g-5">
+        <!-- Left: Info & Portfolio -->
+        <div class="col-lg-8">
+            <div class="mb-5">
+                <h1 class="font-heading mb-2">{{ vendor.name }}</h1>
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <span class="badge bg-gold text-white rounded-pill px-3 py-2" style="background: var(--gold);">Type:
+                        {{
+                        vendor.category }}</span>
+                    <div class="text-muted small">
+                        <i class="fas fa-star text-warning"></i>
+                        <strong class="text-dark">{{ vendor.average_rating|round(1) }}</strong>
+                        ({{ reviews|length }} reviews)
+                    </div>
+                </div>
+
+                <h5 class="fw-bold mb-3">About</h5>
+                <p class="text-muted leading-relaxed mb-5">{{ vendor.description }}</p>
+
+                <!-- Portfolio Gallery -->
+                <h5 class="fw-bold mb-4">Portfolio Gallery</h5>
+                <div class="row g-3">
+                    {% if vendor.portfolio %}
+                    {% for img_url in vendor.portfolio.split(',') %}
+                    <div class="col-md-6">
+                        <a href="{{ img_url }}" target="_blank">
+                            <img src="{{ img_url }}" class="img-fluid rounded-4 shadow-sm w-100"
+                                style="height: 250px; object-fit: cover;" alt="Portfolio work">
+                        </a>
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <div class="col-12 py-4 bg-light text-center rounded-4 border border-dashed">
+                        <p class="text-muted mb-0">No gallery images available.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Reviews Section -->
+            <div class="mt-5 pt-5 border-top">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4 class="font-heading mb-0">Client Reviews</h4>
+                    {% if current_user.is_authenticated and current_user.role == 'customer' %}
+                    <button class="btn btn-outline-gold btn-sm rounded-pill fw-bold" type="button"
+                        data-bs-toggle="collapse" data-bs-target="#reviewForm">
+                        Write a Review
+                    </button>
+                    {% endif %}
+                </div>
+
+                <!-- Review Form (Collapsed) -->
+                {% if current_user.is_authenticated %}
+                <div class="collapse mb-5" id="reviewForm">
+                    <div class="card card-body border-0 bg-light rounded-4 p-4 shadow-sm">
+                        <form action="{{ url_for('main.submit_review', entity_type='vendor', entity_id=vendor.id) }}"
+                            method="POST">
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">Your Rating</label>
+                                <select name="rating" class="form-select border-0 shadow-none rounded-3" required>
+                                    <option value="5">⭐⭐⭐⭐⭐ Excellent (5/5)</option>
+                                    <option value="4">⭐⭐⭐⭐ (4/5)</option>
+                                    <option value="3">⭐⭐⭐ (3/5)</option>
+                                    <option value="2">⭐⭐ (2/5)</option>
+                                    <option value="1">⭐ (1/5)</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">Comment</label>
+                                <textarea name="comment" class="form-control border-0 shadow-none rounded-3" rows="3"
+                                    placeholder="Describe your experience with this vendor..."></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-gold text-white fw-bold px-4">Post My Review</button>
+                        </form>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if reviews %}
+                {% for rev in reviews %}
+                <div class="d-flex mb-4 pb-4 border-bottom">
+                    <div class="rounded-circle bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center fw-bold me-3 shadow-none"
+                        style="width: 45px; height: 45px; flex-shrink: 0;">
+                        {{ rev.user.name[:1].upper() }}
+                    </div>
+                    <div class="w-100">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <h6 class="fw-bold mb-0">{{ rev.user.name }}</h6>
+                            <span class="text-warning small">
+                                {% for i in range(rev.rating) %}<i class="fas fa-star"></i>{% endfor %}
+                            </span>
+                        </div>
+                        <p class="text-muted small mb-2">{{ rev.created_at.strftime('%B %d, %Y') }}</p>
+                        <p class="mb-0 text-secondary">{{ rev.comment }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="far fa-comments fa-3x text-muted opacity-25 mb-3"></i>
+                    <p class="text-muted">No reviews approved yet.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Right: Booking Widget -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow rounded-4 p-4 position-sticky" style="top: 100px;">
+                <div class="mb-4">
+                    <h5 class="fw-bold mb-1">Pricing</h5>
+                    <div class="text-primary fs-3 fw-bold">₹{{ '{:,.0f}'.format(vendor.price) }}</div>
+                    <small class="text-muted">Inclusive of all services listed</small>
+                </div>
+
+                <hr class="mb-4 opacity-10">
+
+                <form action="{{ url_for('main.book_vendor', vendor_id=vendor.id) }}" method="POST">
+                    <div class="mb-4">
+                        <label class="form-label fw-bold text-dark small">Check Availability</label>
+                        <input type="date" name="booking_date"
+                            class="form-control form-control-lg border-0 bg-light rounded-3 py-3" id="vendorBookingDate"
+                            required min="{{ current_date }}">
+                        <div id="availabilityStatus" class="mt-2 small"></div>
+                    </div>
+
+                    <button type="submit"
+                        class="btn btn-gold w-100 py-3 rounded-pill fw-bold text-white shadow-sm border-0"
+                        style="background: var(--gold);" id="btnBookVendor">
+                        Request to Book
+                    </button>
+                    <p class="text-center text-muted small mt-3 mb-0">Check-in with vendor via support for custom needs.
+                    </p>
+                </form>
+            </div>
+
+            <!-- Contact Vendor Card -->
+            <div class="card border-0 shadow-sm rounded-4 p-4 mt-4"
+                style="background: #f9f9f7; border: 1px solid #eee !important;">
+                <h5 class="fw-bold mb-3">Contact {{ vendor.name }}</h5>
+                <div class="d-flex align-items-center mb-3">
+                    <div class="rounded-circle bg-white d-flex align-items-center justify-content-center border me-3"
+                        style="width: 45px; height: 45px;">
+                        <i class="fas fa-phone-alt text-gold"></i>
+                    </div>
+                    <div>
+                        <div class="small text-muted">Phone Number</div>
+                        <div class="fw-bold">{{ vendor.contact_number or '+91 91234 56789' }}</div>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center mb-4">
+                    <div class="rounded-circle bg-white d-flex align-items-center justify-content-center border me-3"
+                        style="width: 45px; height: 45px;">
+                        <i class="fas fa-envelope text-gold"></i>
+                    </div>
+                    <div>
+                        <div class="small text-muted">Email Address</div>
+                        <div class="fw-bold text-truncate" style="max-width: 180px;">{{ vendor.email or
+                            'contact@vendor.com' }}</div>
+                    </div>
+                </div>
+                <div class="d-grid gap-2">
+                    <a href="tel:{{ vendor.contact_number }}" class="btn btn-outline-dark rounded-pill fw-bold">
+                        <i class="fas fa-phone-alt me-2"></i> Call Now
+                    </a>
+                    <a href="mailto:{{ vendor.email }}" class="btn btn-outline-dark rounded-pill fw-bold">
+                        <i class="fas fa-envelope me-2"></i> Send Email
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const dateInput = document.getElementById('vendorBookingDate');
+        const statusDiv = document.getElementById('availabilityStatus');
+        const bookBtn = document.getElementById('btnBookVendor');
+
+        // Pass booked dates from Flask
+        const bookedDates = {{ booked_dates | tojson
+    }};
+
+    dateInput.addEventListener('change', function () {
+        const selected = this.value;
+        if (bookedDates.includes(selected)) {
+            statusDiv.innerHTML = '<span class="text-danger"><i class="fas fa-times-circle me-1"></i> Already booked on this date.</span>';
+            bookBtn.disabled = true;
+            bookBtn.classList.replace('btn-gold', 'btn-secondary');
+        } else {
+            statusDiv.innerHTML = '<span class="text-success"><i class="fas fa-check-circle me-1"></i> Available for booking!</span>';
+            bookBtn.disabled = false;
+            bookBtn.classList.replace('btn-secondary', 'btn-gold');
+        }
+    });
+    });
+</script>
+{% include 'shared/footer.html' %}

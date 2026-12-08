@@ -1,0 +1,98 @@
+{% include 'shared/navbar.html' %}
+
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="text-center mb-5">
+                <h2 class="font-heading">Create Digital Invitation</h2>
+                <p class="text-muted">Design a beautiful, shareable link for your guests.</p>
+            </div>
+
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-body p-5">
+                    <form action="{{ url_for('customer.create_invitation') }}" method="POST">
+                        <h5 class="mb-4border-bottom pb-2">1. Select Template</h5>
+                        <div class="row g-4 mb-5">
+                            <div class="col-md-6">
+                                <label class="w-100 cursor-pointer">
+                                    <input type="radio" name="template_name" value="template1" class="d-none peer" checked>
+                                    <div class="card border-2 rounded-4 template-card peer-checked-active h-100">
+                                        <div class="card-body text-center p-4">
+                                            <div class="mb-3" style="height: 120px; background: #faf9f6; border: 1px solid #e0d8c3; border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                                                <span class="font-heading" style="color: #6d5b4b;">Elegant Classic</span>
+                                            </div>
+                                            <h6 class="fw-bold mb-1">Elegant Classic</h6>
+                                            <p class="small text-muted mb-0">Minimalist & sophisticated design</p>
+                                        </div>
+                                    </div>
+                                </label>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="w-100 cursor-pointer">
+                                    <input type="radio" name="template_name" value="template2" class="d-none peer">
+                                    <div class="card border-2 rounded-4 template-card peer-checked-active h-100">
+                                        <div class="card-body text-center p-4">
+                                            <div class="mb-3" style="height: 120px; background: #fffafb; border: 1px solid #f2d7dd; border-radius: 10px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden;">
+                                                <div style="position: absolute; top: 0; left: 0; right: 0; height: 10px; background: pink;"></div>
+                                                <span class="font-heading" style="color: #d1758c;">Modern Floral</span>
+                                                <div style="position: absolute; bottom: 0; left: 0; right: 0; height: 10px; background: pink;"></div>
+                                            </div>
+                                            <h6 class="fw-bold mb-1">Modern Floral</h6>
+                                            <p class="small text-muted mb-0">Vibrant & romantic aesthetic</p>
+                                        </div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <h5 class="mb-4 border-bottom pb-2">2. Event Details</h5>
+                        <div class="mb-4">
+                            <label class="form-label text-muted small fw-bold text-uppercase">Couple's Names</label>
+                            <input type="text" name="couple_name" class="form-control bg-light border-0 py-2" placeholder="e.g., Rahul & Priya" required>
+                            <div class="form-text">How you want the names to appear on the invitation.</div>
+                        </div>
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label text-muted small fw-bold text-uppercase">Event Date & Time</label>
+                                <input type="text" name="event_date" class="form-control bg-light border-0 py-2" placeholder="e.g., Saturday, 24th October, 7:00 PM" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label text-muted small fw-bold text-uppercase">Venue</label>
+                                <input type="text" name="venue" class="form-control bg-light border-0 py-2" placeholder="e.g., Grand Taj Hotel, Mumbai" required>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label text-muted small fw-bold text-uppercase">Live Stream Link (Optional)</label>
+                            <input type="url" name="stream_link" class="form-control bg-light border-0 py-2" placeholder="e.g., https://youtube.com/live/...">
+                            <div class="form-text">Add a YouTube, Zoom, or other live stream link for remote guests.</div>
+                        </div>
+
+                        <div class="text-end mt-5 pt-3 border-top">
+                            <a href="{{ url_for('customer.my_invitations') }}" class="btn btn-light px-4 me-2">Cancel</a>
+                            <button type="submit" class="btn btn-gold text-white px-5 py-2 fw-bold shadow-sm" style="background: var(--gold);">Generate Invitation</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .cursor-pointer { cursor: pointer; }
+    .peer:checked + .peer-checked-active {
+        border-color: var(--gold) !important;
+        background-color: #fcfbfa;
+        box-shadow: 0 4px 15px rgba(212, 175, 55, 0.15);
+    }
+    .template-card {
+        transition: all 0.3s ease;
+        border-color: #e9ecef;
+    }
+    .template-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+</style>
+
+{% include 'shared/footer.html' %}

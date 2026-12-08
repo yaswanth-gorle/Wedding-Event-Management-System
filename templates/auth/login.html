@@ -1,0 +1,246 @@
+{% include 'shared/navbar.html' %}
+
+<div class="container mt-5 mb-5 pb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card sidebar-card text-center p-4">
+                <div class="avatar-circle mx-auto mb-3" style="width: 60px; height: 60px; font-size: 1.5rem;">
+                    <i class="fas fa-lock text-white"></i>
+                </div>
+                <h3 class="font-heading mb-4">Welcome Back</h3>
+                <p class="text-muted mb-4">Sign in to Smart Wedding to manage your events and bookings.</p>
+
+                <form id="loginForm" method="POST" action="{{ url_for('auth.login') }}" class="text-start">
+                    <!-- Hidden field to store the RSA public key passed from the backend -->
+                    <input type="hidden" id="publicKey" value="{{ public_key }}">
+
+                    <div class="mb-3">
+                        <label class="form-label text-muted fw-bold small">Email address</label>
+                        <input type="email" name="email" class="form-control" style="border-radius: 8px; padding: 12px;"
+                            required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label text-muted fw-bold small">Password</label>
+                        <div class="input-group">
+                            <input type="password" id="passwordInput" class="form-control"
+                                style="border-radius: 8px 0 0 8px; padding: 12px;" required>
+                            <button class="btn btn-outline-secondary" type="button" id="togglePassword"
+                                style="border-radius: 0 8px 8px 0; border-color: #ced4da;">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <!-- Hidden input to hold the encrypted password that will actually be submitted -->
+                    <input type="hidden" name="password" id="encryptedPassword">
+
+                    <!-- OTP Verification Section (Hidden by default) -->
+                    <div id="otpSection" style="display: none;" class="mb-4">
+                        <div id="otpDebugMsgContainer" class="alert alert-info small text-center mb-3" style="display: none; border-radius: 8px;">
+                            <i class="fas fa-info-circle me-1"></i> <span id="otpDebugMsg"></span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <label class="form-label text-muted fw-bold small mb-0">6-Digit Code</label>
+                            <span id="otpTimer" class="badge bg-light text-dark border"><i class="far fa-clock"></i> 02:00</span>
+                        </div>
+                        <input type="text" id="otpInput" name="otp" class="form-control text-center text-tracking-widest fs-4"
+                            style="border-radius: 8px; padding: 12px; letter-spacing: 0.5em;" maxlength="6"
+                            placeholder="------" autocomplete="off">
+                        <div class="text-end mt-2">
+                            <button type="button" id="resendOtpBtn" class="btn btn-sm btn-link text-decoration-none p-0" style="display: none; color: var(--primary-color);">Resend Code</button>
+                        </div>
+                    </div>
+
+                    <div class="mb-4 d-flex justify-content-between align-items-center text-start">
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="remember" name="remember" checked>
+                            <label class="form-check-label text-muted small" for="remember">Remember me</label>
+                        </div>
+                        <a href="{{ url_for('auth.forgot_password') }}" class="text-decoration-none small fw-bold"
+                            style="color: var(--primary-color);">Forgot Password?</a>
+                    </div>
+                    <button type="submit" id="loginBtn" class="btn-book-now w-100 py-3 mb-3">Login Securely</button>
+                </form>
+                <div class="text-center mt-3 pt-3 border-top">
+                    <p class="text-muted mb-0">Don't have an account? <br><br><a href="{{ url_for('auth.register') }}"
+                            class="btn-sign-in w-100 d-inline-block" style="text-decoration: none;">Create an
+                            Account</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Include JSEncrypt Library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsencrypt/3.3.2/jsencrypt.min.js"></script>
+<script>
+    let otpTimerInterval;
+    let otpTimeRemaining = 120;
+
+    function startOtpTimer() {
+        const timerSpan = document.getElementById('otpTimer');
+        const resendBtn = document.getElementById('resendOtpBtn');
+        
+        clearInterval(otpTimerInterval);
+        otpTimeRemaining = 120;
+        resendBtn.style.display = 'none';
+        
+        otpTimerInterval = setInterval(() => {
+            otpTimeRemaining--;
+            let m = Math.floor(otpTimeRemaining / 60);
+            let s = otpTimeRemaining % 60;
+            timerSpan.innerHTML = `<i class="far fa-clock"></i> 0${m}:${s < 10 ? '0' : ''}${s}`;
+            
+            if (otpTimeRemaining <= 0) {
+                clearInterval(otpTimerInterval);
+                timerSpan.innerHTML = '<span class="text-danger">Expired</span>';
+                resendBtn.style.display = 'inline-block';
+            }
+        }, 1000);
+    }
+
+    document.getElementById('resendOtpBtn').addEventListener('click', function() {
+        const btn = this;
+        btn.disabled = true;
+        btn.innerText = 'Resending...';
+        
+        fetch("{{ url_for('auth.resend_otp') }}", {
+            method: 'POST',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        }).then(res => res.json()).then(data => {
+            if (data.status === 'success') {
+                startOtpTimer();
+                if (data.message && data.message.includes("Debug Mode")) {
+                    const debugMsgSpan = document.getElementById('otpDebugMsg');
+                    const debugMsgContainer = document.getElementById('otpDebugMsgContainer');
+                    if (debugMsgSpan && debugMsgContainer) {
+                        debugMsgSpan.innerText = data.message;
+                        debugMsgContainer.style.display = 'block';
+                    }
+                }
+            } else {
+                alert(data.message || 'Error resending OTP');
+            }
+            btn.disabled = false;
+            btn.innerText = 'Resend Code';
+        }).catch(err => {
+            alert('Something went wrong.');
+            btn.disabled = false;
+            btn.innerText = 'Resend Code';
+        });
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        const loginBtn = document.getElementById('loginBtn');
+        const otpSection = document.getElementById('otpSection');
+        const plaintextPassword = document.getElementById('passwordInput').value;
+        const publicKey = document.getElementById('publicKey').value;
+        const originalBtnText = loginBtn.innerText;
+        
+        loginBtn.disabled = true;
+        loginBtn.innerText = 'Please wait...';
+
+        if (otpSection.style.display === 'none') {
+            let finalPassword = plaintextPassword;
+            if (publicKey && publicKey !== 'None' && publicKey !== 'undefined' && publicKey.trim() !== '') {
+                const encryptor = new JSEncrypt();
+                encryptor.setPublicKey(publicKey);
+                const encrypted = encryptor.encrypt(plaintextPassword);
+                if (encrypted) {
+                    finalPassword = encrypted;
+                }
+            }
+            
+            document.getElementById('encryptedPassword').value = finalPassword;
+            const formData = new FormData(this);
+            formData.delete('password'); // Remove anything captured directly
+            formData.append('password', finalPassword);
+
+            fetch("{{ url_for('auth.login') }}", {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(res => res.json())
+            .then(data => {
+                loginBtn.disabled = false;
+                if (data.status === 'otp_required') {
+                    otpSection.style.display = 'block';
+                    document.getElementById('otpInput').required = true;
+                    document.getElementById('passwordInput').readOnly = true;
+                    document.querySelector('input[name="email"]').readOnly = true;
+                    loginBtn.innerText = 'Verify OTP and Login';
+                    if (data.message) {
+                        const debugMsgSpan = document.getElementById('otpDebugMsg');
+                        const debugMsgContainer = document.getElementById('otpDebugMsgContainer');
+                        if (debugMsgSpan && debugMsgContainer) {
+                            debugMsgSpan.innerText = data.message;
+                            debugMsgContainer.style.display = 'block';
+                        }
+                    }
+                    startOtpTimer();
+                } else if (data.status === 'success') {
+                    window.location.href = data.redirect || "{{ url_for('admin.dashboard') }}";
+                } else {
+                    loginBtn.innerText = 'Login Securely';
+                    alert(data.message || 'Login failed.');
+                }
+            })
+            .catch(err => {
+                loginBtn.disabled = false;
+                loginBtn.innerText = 'Login Securely';
+                alert('An error occurred. Please try again.');
+            });
+
+        } else {
+            const formData = new FormData();
+            formData.append('otp', document.getElementById('otpInput').value);
+
+            fetch("{{ url_for('auth.login_verify') }}", {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(res => res.json())
+            .then(data => {
+                loginBtn.disabled = false;
+                if (data.status === 'success') {
+                    loginBtn.innerText = 'Success! Redirecting...';
+                    window.location.href = data.redirect;
+                } else {
+                    loginBtn.innerText = 'Verify OTP and Login';
+                    alert(data.message || 'Verification failed.');
+                }
+            })
+            .catch(err => {
+                loginBtn.disabled = false;
+                loginBtn.innerText = 'Verify OTP and Login';
+                alert('An error occurred. Please try again.');
+            });
+        }
+    });
+
+    // Toggle Password Visibility
+    document.getElementById('togglePassword').addEventListener('click', function (e) {
+        const passwordInput = document.getElementById('passwordInput');
+        const icon = this.querySelector('i');
+        if (passwordInput.type === 'password') {
+            passwordInput.type = 'text';
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        } else {
+            passwordInput.type = 'password';
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        }
+    });
+</script>
+
+{% include 'shared/footer.html' %}

@@ -1,0 +1,936 @@
+{% include 'shared/navbar.html' %}
+<!-- FullCalendar CSS -->
+<link href='https://cdn.jsdelivr.net/npm/fullcalendar@5.10.1/main.min.css' rel='stylesheet' />
+<script src='https://cdn.jsdelivr.net/npm/fullcalendar@5.10.1/main.min.js'></script>
+<!-- Full Width Image Hero -->
+<div class="hall-hero-gallery position-relative mb-5" style="height: 500px; overflow: hidden; background: #000;">
+    {% if hall.image %}
+    {% if hall.image.startswith('http') %}
+    <img src="{{ hall.image }}" id="heroGalleryImg" class="w-100 h-100 object-fit-cover opacity-75"
+        alt="{{ hall.name }}">
+    {% else %}
+    <img src="{{ url_for('static', filename='uploads/halls/' ~ hall.image) }}" id="heroGalleryImg"
+        class="w-100 h-100 object-fit-cover opacity-75" alt="{{ hall.name }}">
+    {% endif %}
+    {% else %}
+    <img src="https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=1600&q=80" id="heroGalleryImg"
+        class="w-100 h-100 object-fit-cover opacity-75" alt="{{ hall.name }}">
+    {% endif %}
+
+    <!-- Decorative nav elements matching mockup -->
+    <div class="position-absolute top-50 start-0 translate-middle-y ms-4">
+        <button id="btnPrevImg" class="btn btn-light rounded-circle shadow" style="width: 45px; height: 45px;"><i
+                class="fas fa-chevron-left"></i></button>
+    </div>
+    <div class="position-absolute top-50 end-0 translate-middle-y me-4">
+        <button id="btnNextImg" class="btn btn-light rounded-circle shadow" style="width: 45px; height: 45px;"><i
+                class="fas fa-chevron-right"></i></button>
+    </div>
+    <div class="position-absolute bottom-0 start-50 translate-middle-x mb-4 d-flex gap-2">
+        <div style="width: 30px; height: 5px; background: var(--gold); border-radius: 5px;"></div>
+        <div
+            style="width: 8px; height: 8px; background: rgba(255,255,255,0.7); border-radius: 50%; align-self: center;">
+        </div>
+        <div
+            style="width: 8px; height: 8px; background: rgba(255,255,255,0.7); border-radius: 50%; align-self: center;">
+        </div>
+        <div
+            style="width: 8px; height: 8px; background: rgba(255,255,255,0.7); border-radius: 50%; align-self: center;">
+        </div>
+    </div>
+    <div class="position-absolute top-0 end-0 mt-4 me-4">
+        <button class="btn btn-light rounded-circle shadow d-flex align-items-center justify-content-center"
+            style="width: 50px; height: 50px;"><i class="far fa-heart fs-4"></i></button>
+    </div>
+</div>
+
+<div class="container mb-5 pb-5">
+    <div class="row g-5">
+        <!-- Left Column: Details -->
+        <div class="col-lg-8">
+            <div class="d-flex gap-2 mb-3">
+                <span class="badge bg-gold-light text-gold px-3 py-2 rounded-pill fw-normal">Premium</span>
+                <span class="badge bg-gold-light text-gold px-3 py-2 rounded-pill fw-normal">5 Star</span>
+            </div>
+
+            <h1 class="font-heading fw-bold display-4 mb-3" style="color: #333;">{{ hall.name }}</h1>
+
+            <div class="d-flex align-items-center text-muted mb-4 fs-5">
+                <i class="fas fa-map-marker-alt text-gold me-2"></i> {{ hall.location or 'Andheri West, Mumbai' }}
+                <span class="mx-3 border-start h-100"></span>
+                <i class="fas fa-star text-gold me-2"></i> <span class="fw-bold text-dark me-1">4.9</span> (127 reviews)
+            </div>
+
+            <p class="lead text-muted mb-5" style="line-height: 1.8;">
+                {{ hall.description or 'Experience luxury at its finest with our ' ~ hall.name ~ '. This magnificent
+                venue features crystal chandeliers, elegant decor, and state-of-the-art facilities to make your wedding
+                truly unforgettable.' }}
+            </p>
+
+            <!-- Features Grid -->
+            <div class="row g-3 mb-5">
+                <div class="col-md-3 col-6">
+                    <div class="feature-box text-center p-3 rounded-4" style="background: #f9f9f7;">
+                        <i class="fas fa-user-friends fs-3 text-gold mb-2"></i>
+                        <h4 class="h5 fw-bold mb-1">{{ hall.capacity }}</h4>
+                        <span class="text-muted small">Guests</span>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="feature-box text-center p-3 rounded-4" style="background: #f9f9f7;">
+                        <i class="fas fa-snowflake fs-3 text-gold mb-2"></i>
+                        <h4 class="h5 fw-bold mb-1">Yes</h4>
+                        <span class="text-muted small">AC Available</span>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="feature-box text-center p-3 rounded-4" style="background: #f9f9f7;">
+                        <i class="fas fa-car fs-3 text-gold mb-2"></i>
+                        <h4 class="h5 fw-bold mb-1">Yes</h4>
+                        <span class="text-muted small">Parking</span>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="feature-box text-center p-3 rounded-4" style="background: #f9f9f7;">
+                        <i class="fas fa-clock fs-3 text-gold mb-2"></i>
+                        <h4 class="h5 fw-bold mb-1">24 Hours</h4>
+                        <span class="text-muted small">Access</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Amenities -->
+            <h3 class="font-heading fw-bold mb-4">Amenities</h3>
+            <div class="row mb-5 amenities-list">
+                <div class="col-md-6">
+                    <ul class="list-unstyled text-muted" style="line-height: 2.2;">
+                        <li><i class="fas fa-check text-gold me-2"></i> Central Air Conditioning</li>
+                        <li><i class="fas fa-check text-gold me-2"></i> Bridal Suite</li>
+                        <li><i class="fas fa-check text-gold me-2"></i> Professional Lighting</li>
+                        <li><i class="fas fa-check text-gold me-2"></i> Dance Floor</li>
+                        <li><i class="fas fa-check text-gold me-2"></i> Generator Backup</li>
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <ul class="list-unstyled text-muted" style="line-height: 2.2;">
+                        <li><i class="fas fa-check text-gold me-2"></i> Valet Parking for 200+ cars</li>
+                        <li><i class="fas fa-check text-gold me-2"></i> Green Room</li>
+                        <li><i class="fas fa-check text-gold me-2"></i> Sound System</li>
+                        <li><i class="fas fa-check text-gold me-2"></i> Catering Kitchen</li>
+                        <li><i class="fas fa-check text-gold me-2"></i> Wheelchair Accessible</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Virtual Venue Preview -->
+            <div class="row g-4 mb-5 mt-4">
+                <div class="col-md-6">
+                    <h3 class="font-heading fw-bold mb-4">Virtual Tour</h3>
+                    {% if hall.virtual_tour_url %}
+                    <div class="card shadow-sm border-0 rounded-4 overflow-hidden position-relative"
+                        style="height: 300px;">
+                        <img src="https://images.unsplash.com/photo-1519741497674-611481863552?w=800&q=80"
+                            class="w-100 h-100 object-fit-cover opacity-50" alt="Virtual Tour Placeholder">
+                        <div class="position-absolute top-50 start-50 translate-middle text-center">
+                            <a href="{{ hall.virtual_tour_url }}" target="_blank"
+                                class="btn btn-gold btn-lg rounded-pill shadow-lg px-4 border-0"
+                                style="background: var(--gold); color: white;">
+                                <i class="fas fa-vr-cardboard me-2"></i> Launch 360° Tour
+                            </a>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="card shadow-sm border-0 rounded-4 bg-light d-flex align-items-center justify-content-center text-center p-5"
+                        style="height: 300px;">
+                        <div>
+                            <i class="fas fa-video-slash fs-2 text-muted mb-3"></i>
+                            <p class="text-muted small mb-0">Virtual tour not available for this venue yet.</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="col-md-6">
+                    <h3 class="font-heading fw-bold mb-4">Seating Arrangement</h3>
+                    <div class="card shadow-sm border-0 rounded-4 overflow-hidden cursor-pointer" style="height: 300px;"
+                        data-bs-toggle="modal" data-bs-target="#seatingModal">
+                        {% if hall.seating_arrangement_image %}
+                        <img src="{{ hall.seating_arrangement_image if hall.seating_arrangement_image.startswith('http') else url_for('static', filename='uploads/halls/' ~ hall.seating_arrangement_image) }}"
+                            class="w-100 h-100 object-fit-cover" alt="Seating Arrangement">
+                        {% else %}
+                        <img src="https://images.unsplash.com/photo-1469334031218-e382a71b716b?w=800&q=80"
+                            class="w-100 h-100 object-fit-cover" alt="Seating Arrangement Placeholder">
+                        {% endif %}
+                        <div
+                            class="position-absolute bottom-0 start-0 w-100 p-3 bg-dark bg-opacity-50 text-white text-center">
+                            <i class="fas fa-search-plus me-2"></i> Click to Enlarge Seating Map
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Seating Modal -->
+            <div class="modal fade" id="seatingModal" tabindex="-1">
+                <div class="modal-dialog modal-lg modal-dialog-centered">
+                    <div class="modal-content border-0 rounded-4 overflow-hidden">
+                        <div class="modal-header border-0 pb-0">
+                            <h5 class="modal-title font-heading fw-bold">Detailed Seating Arrangement</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body p-4">
+                            {% if hall.seating_arrangement_image %}
+                            <img src="{{ hall.seating_arrangement_image if hall.seating_arrangement_image.startswith('http') else url_for('static', filename='uploads/halls/' ~ hall.seating_arrangement_image) }}"
+                                class="img-fluid rounded-3" alt="Seating Map">
+                            {% else %}
+                            <img src="https://images.unsplash.com/photo-1469334031218-e382a71b716b?w=1200&q=80"
+                                class="img-fluid rounded-3" alt="Seating Map Placeholder">
+                            {% endif %}
+                            <div class="row mt-4 text-center">
+                                <div class="col-4">
+                                    <div class="fw-bold h5 mb-0">{{ hall.capacity }}</div>
+                                    <span class="text-muted small">Max Capacity</span>
+                                </div>
+                                <div class="col-4">
+                                    <div class="fw-bold h5 mb-0">{{ (hall.capacity * 0.1)|round|int }}</div>
+                                    <span class="text-muted small">VIP Tables</span>
+                                </div>
+                                <div class="col-4">
+                                    <div class="fw-bold h5 mb-0">1</div>
+                                    <span class="text-muted small">Grand Stage</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Venue Availability Calendar -->
+            <div class="mb-5 pt-4 border-top">
+                <h3 class="font-heading fw-bold mb-4">Availability Calendar</h3>
+                <div id="availabilityCalendar" class="rounded-4 overflow-hidden border p-3 bg-white shadow-sm"></div>
+                <div class="d-flex gap-3 mt-3 small">
+                    <div class="d-flex align-items-center"><span class="bg-danger d-inline-block rounded-circle me-1"
+                            style="width: 12px; height: 12px;"></span> Booked</div>
+                    <div class="d-flex align-items-center"><span class="bg-success d-inline-block rounded-circle me-1"
+                            style="width: 12px; height: 12px;"></span> Available</div>
+                </div>
+            </div>
+
+            <!-- Policies -->
+            <h3 class="font-heading fw-bold mb-4">Policies</h3>
+            <ul class="list-unstyled text-muted mb-5" style="line-height: 2.2;">
+                <li><i class="fas fa-circle text-gold me-2" style="font-size: 8px; vertical-align: middle;"></i> Advance
+                    booking required minimum 3 months prior</li>
+                <li><i class="fas fa-circle text-gold me-2" style="font-size: 8px; vertical-align: middle;"></i> 50%
+                    advance payment at time of booking</li>
+                <li><i class="fas fa-circle text-gold me-2" style="font-size: 8px; vertical-align: middle;"></i>
+                    Cancellation charges apply</li>
+                <li><i class="fas fa-circle text-gold me-2" style="font-size: 8px; vertical-align: middle;"></i> Outside
+                    catering allowed with corkage charges</li>
+                <li><i class="fas fa-circle text-gold me-2" style="font-size: 8px; vertical-align: middle;"></i>
+                    Decoration team must be pre-approved</li>
+            </ul>
+
+            <!-- Location -->
+            <h3 class="font-heading fw-bold mb-4">Location</h3>
+            <div class="p-4 rounded-4 text-muted mb-3" style="background: #f9f9f7;">
+                <i class="fas fa-map-marker-alt text-gold me-2 fs-5"></i> {{ hall.location or '123 Royal Plaza, SV Road,
+                Andheri West, Mumbai - 400058' }}
+            </div>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <button type="button" class="btn btn-outline-dark" id="btnDirections"><i
+                        class="fas fa-directions me-2"></i> Get Directions</button>
+                <button type="button" class="btn btn-outline-dark" id="btnHotels"><i class="fas fa-bed me-2"></i> Find
+                    Nearby Hotels</button>
+            </div>
+            <div id="routeDetails" class="alert alert-info d-none mb-3"></div>
+            <div id="mapDetail" class="rounded-4 overflow-hidden mb-5 shadow-sm" style="height: 400px; width: 100%;">
+            </div>
+            <div id="hotelsList" class="row g-3 mb-5 d-none"></div>
+
+            <!-- Reviews Section -->
+            <div class="mt-5 pt-4 border-top">
+                <h4 class="font-heading mb-4">Guest Reviews ({{ reviews|length }})</h4>
+
+                {% if current_user.is_authenticated and current_user.role == 'customer' %}
+                <div class="card border-0 bg-light rounded-4 mb-5 p-4">
+                    <h6 class="fw-bold mb-3">Leave a Review</h6>
+                    <form action="{{ url_for('main.submit_review', entity_type='hall', entity_id=hall.id) }}" method="POST">
+                        <div class="mb-3">
+                            <label class="form-label small text-muted">Rating</label>
+                            <div class="rating-stars mb-2">
+                                <select name="rating" class="form-select form-select-sm w-auto" required>
+                                    <option value="5">⭐⭐⭐⭐⭐ (5/5)</option>
+                                    <option value="4">⭐⭐⭐⭐ (4/5)</option>
+                                    <option value="3">⭐⭐⭐ (3/5)</option>
+                                    <option value="2">⭐⭐ (2/5)</option>
+                                    <option value="1">⭐ (1/5)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <textarea name="comment" class="form-control border-0 rounded-3" rows="3"
+                                placeholder="Share your experience..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-gold text-white fw-bold btn-sm px-4">Submit Review</button>
+                    </form>
+                </div>
+                {% endif %}
+
+                {% if reviews %}
+                {% for rev in reviews %}
+                <div class="d-flex mb-4 pb-4 border-bottom">
+                    <div class="rounded-circle bg-gold text-white d-flex align-items-center justify-content-center fw-bold me-3"
+                        style="width: 45px; height: 45px; flex-shrink: 0;">
+                        {{ rev.user.name[:1].upper() }}
+                    </div>
+                    <div>
+                        <div class="d-flex align-items-center mb-1">
+                            <h6 class="fw-bold mb-0 me-2">{{ rev.user.name }}</h6>
+                            <span class="text-warning small">
+                                {% for i in range(rev.rating) %}<i class="fas fa-star"></i>{% endfor %}
+                            </span>
+                        </div>
+                        <p class="text-muted small mb-2">{{ rev.created_at.strftime('%B %d, %Y') }}</p>
+                        <p class="mb-0">{{ rev.comment }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <p class="text-muted">No reviews yet. Be the first to review!</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Right Column: Unified Sticky Sidebar -->
+        <div class="col-lg-4">
+            <div class="sidebar-sticky-wrapper"
+                style="position: sticky; top: 110px; z-index: 90; max-height: calc(100vh - 130px); overflow-y: auto; scrollbar-width: none; -ms-overflow-style: none;">
+                <style>
+                    .sidebar-sticky-wrapper::-webkit-scrollbar {
+                        display: none;
+                    }
+                </style>
+
+                <div class="booking-card-sticky p-4 bg-white rounded-4 shadow mb-4" style="border: 1px solid #f1f1f1;">
+                    <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+                        <div>
+                            <span class="text-gold fw-bold" style="font-size: 2.2rem;">₹{{ '{:,.0f}'.format(hall.price)
+                                }}</span><span class="text-muted">/day</span>
+                        </div>
+                        <div>
+                            <i class="fas fa-star text-gold me-1"></i> <strong>{{ hall.average_rating|round(1)
+                                }}</strong>
+                        </div>
+                    </div>
+
+                    <form method="POST" action="{{ url_for('main.hall_details', hall_id=hall.id) }}" id="bookingForm">
+                        <div id="step1">
+                            <div id="bookingAlert" class="alert alert-danger mb-4 rounded-3 d-none"
+                                style="font-size: 0.9rem; border-left: 4px solid #dc3545;">
+                                <i class="fas fa-exclamation-circle me-2"></i> This date is already booked by another
+                                customer.
+                                Please try another date or browse other halls.
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label fw-bold text-dark mb-3">Select Date</label>
+                                <input type="date" name="booking_date" id="booking_date"
+                                    class="form-control form-control-lg bg-light border-0 mb-3 text-muted"
+                                    style="padding: 15px 20px;" required>
+                            </div>
+
+                            <button type="button" id="btnNext"
+                                class="btn btn-gold w-100 py-3 rounded-3 fw-bold fs-5 shadow-sm text-white"
+                                style="background: var(--gold);">Next: Add Services</button>
+                            <p class="text-center text-muted small mt-3 mb-0">Instant confirmation upon payment</p>
+                        </div>
+
+                        <!-- Step 2: Add-Ons -->
+                        <div id="step2" style="display: none;">
+                            <button type="button" id="btnBack"
+                                class="btn btn-link text-muted p-0 mb-3 text-decoration-none"><i
+                                    class="fas fa-arrow-left me-1"></i> Back to date selection</button>
+
+                            <div class="p-3 bg-light rounded-3 mb-4">
+                                <p class="small text-muted mb-1">Selected Date:</p>
+                                <p class="fw-bold mb-0" id="selectedDateDisplay">-</p>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label small text-muted">Add Catering (Optional)</label>
+                                {% if selected_catering %}
+                                <div class="d-flex justify-content-between align-items-center p-3 bg-white rounded-3 shadow-sm mb-2"
+                                    style="border: 1px solid var(--gold);">
+                                    <div>
+                                        <div class="fw-bold text-dark"><i class="fas fa-utensils text-gold me-2"></i>{{
+                                            selected_catering.name }}</div>
+                                        <div class="small text-muted">₹{{ '{:,.0f}'.format(selected_catering.price) }} /
+                                            plate</div>
+                                    </div>
+                                    <div class="d-flex gap-2">
+                                        <a href="{{ url_for('main.generic_catering', hall_id=hall.id) }}"
+                                            class="btn btn-sm text-gold fw-bold"
+                                            style="background: var(--gold-light);">Change</a>
+                                        <a href="{{ url_for('main.hall_details', hall_id=hall.id, remove_catering=1) }}"
+                                            class="btn btn-sm btn-outline-danger">Remove</a>
+                                    </div>
+                                </div>
+                                <!-- Hidden input to carry the selected catering ID into the final POST -->
+                                <input type="hidden" name="catering_id" value="{{ selected_catering.id }}">
+                                {% else %}
+                                <a href="{{ url_for('main.generic_catering', hall_id=hall.id) }}"
+                                    class="btn btn-light w-100 py-3 border text-start d-flex justify-content-between align-items-center text-decoration-none">
+                                    <span class="text-dark"><i class="fas fa-plus-circle text-gold me-2"></i> Browse
+                                        Catering Packages</span>
+                                    <i class="fas fa-chevron-right text-muted small"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label small text-muted">Add Decoration (Optional)</label>
+                                {% if selected_decoration %}
+                                <div class="d-flex justify-content-between align-items-center p-3 bg-white rounded-3 shadow-sm mb-2"
+                                    style="border: 1px solid var(--gold);">
+                                    <div>
+                                        <div class="fw-bold text-dark"><i class="fas fa-gift text-gold me-2"></i>{{
+                                            selected_decoration.name }}</div>
+                                        <div class="small text-muted">₹{{ '{:,.0f}'.format(selected_decoration.price) }}
+                                        </div>
+                                    </div>
+                                    <div class="d-flex gap-2">
+                                        <a href="{{ url_for('main.generic_decoration', hall_id=hall.id) }}"
+                                            class="btn btn-sm text-gold fw-bold"
+                                            style="background: var(--gold-light);">Change</a>
+                                        <a href="{{ url_for('main.hall_details', hall_id=hall.id, remove_decoration=1) }}"
+                                            class="btn btn-sm btn-outline-danger">Remove</a>
+                                    </div>
+                                </div>
+                                <!-- Hidden input to carry the selected decoration ID into the final POST -->
+                                <input type="hidden" name="decoration_id" value="{{ selected_decoration.id }}">
+                                {% else %}
+                                <a href="{{ url_for('main.generic_decoration', hall_id=hall.id) }}"
+                                    class="btn btn-light w-100 py-3 border text-start d-flex justify-content-between align-items-center text-decoration-none">
+                                    <span class="text-dark"><i class="fas fa-plus-circle text-gold me-2"></i> Browse
+                                        Decoration Packages</span>
+                                    <i class="fas fa-chevron-right text-muted small"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+
+                            <button type="button" id="btnNextToStep3"
+                                class="btn btn-gold w-100 py-3 rounded-3 fw-bold fs-5 mt-2 shadow-sm text-white"
+                                style="background: var(--gold);">Next: Event Details</button>
+                        </div>
+
+                        <!-- Step 3: Event Details -->
+                        <div id="step3" style="display: none;">
+                            <button type="button" id="btnBackToStep2"
+                                class="btn btn-link text-muted p-0 mb-3 text-decoration-none">
+                                <i class="fas fa-arrow-left me-1"></i> Back to add-ons
+                            </button>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-bold text-dark mb-2">Type of Function</label>
+                                <select name="function_type" id="function_type" class="form-select form-select-lg bg-light border-0 mb-3 text-dark" style="padding: 12px 15px;" required>
+                                    <option value="" disabled selected>Select function type</option>
+                                    <option value="Wedding">Wedding</option>
+                                    <option value="Reception">Reception</option>
+                                    <option value="Engagement">Engagement</option>
+                                    <option value="Sangeet">Sangeet</option>
+                                    <option value="Haldi / Mehendi">Haldi / Mehendi</option>
+                                    <option value="Birthday Party">Birthday Party</option>
+                                    <option value="Corporate Event">Corporate Event</option>
+                                    <option value="Other">Other / Custom</option>
+                                </select>
+                                <input type="text" name="custom_function_type" id="custom_function_type" class="form-control bg-light border-0 mb-3 text-dark d-none" style="padding: 12px 15px;" placeholder="Specify other function type">
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label fw-bold text-dark mb-2">Host Names (e.g. Groom & Bride, or Host Name)</label>
+                                <input type="text" name="host_names" id="host_names" class="form-control form-control-lg bg-light border-0 mb-3 text-dark" style="padding: 12px 15px;" placeholder="e.g. Rohan & Priya" required>
+                            </div>
+
+                            <button type="button" id="btnNextToStep4"
+                                class="btn btn-gold w-100 py-3 rounded-3 fw-bold fs-5 shadow-sm text-white"
+                                style="background: var(--gold);">Next: Review Details</button>
+                        </div>
+
+                        <!-- Step 4: Preview & Confirm (Edit Options Included) -->
+                        <div id="step4" style="display: none;">
+                            <button type="button" id="btnBackToStep3"
+                                class="btn btn-link text-muted p-0 mb-3 text-decoration-none">
+                                <i class="fas fa-arrow-left me-1"></i> Back to event details
+                            </button>
+
+                            <h5 class="fw-bold text-dark mb-3 pb-2 border-bottom">Review Your Booking</h5>
+
+                            <div class="d-flex flex-column gap-3 mb-4">
+                                <!-- Date Row -->
+                                <div class="p-3 bg-light rounded-3 d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <small class="text-muted d-block" style="font-size: 0.75rem;">Selected Date</small>
+                                        <span class="fw-bold text-dark" id="previewDateDisplay">-</span>
+                                    </div>
+                                    <button type="button" onclick="goToStep(1)" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1 font-monospace" style="font-size: 0.75rem;">Edit</button>
+                                </div>
+
+                                <!-- Catering Row -->
+                                <div class="p-3 bg-light rounded-3 d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <small class="text-muted d-block" style="font-size: 0.75rem;">Catering Package</small>
+                                        <span class="fw-bold text-dark" style="font-size: 0.9rem;">
+                                            {% if selected_catering %}
+                                                {{ selected_catering.name }} (₹{{ '{:,.0f}'.format(selected_catering.price) }}/plate)
+                                            {% else %}
+                                                None Selected
+                                            {% endif %}
+                                        </span>
+                                    </div>
+                                    <button type="button" onclick="goToStep(2)" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1 font-monospace" style="font-size: 0.75rem;">Edit</button>
+                                </div>
+
+                                <!-- Decoration Row -->
+                                <div class="p-3 bg-light rounded-3 d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <small class="text-muted d-block" style="font-size: 0.75rem;">Decoration Package</small>
+                                        <span class="fw-bold text-dark" style="font-size: 0.9rem;">
+                                            {% if selected_decoration %}
+                                                {{ selected_decoration.name }} (₹{{ '{:,.0f}'.format(selected_decoration.price) }})
+                                            {% else %}
+                                                None Selected
+                                            {% endif %}
+                                        </span>
+                                    </div>
+                                    <button type="button" onclick="goToStep(2)" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1 font-monospace" style="font-size: 0.75rem;">Edit</button>
+                                </div>
+
+                                <!-- Function Details Row -->
+                                <div class="p-3 bg-light rounded-3 d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <small class="text-muted d-block" style="font-size: 0.75rem;">Event Type & Host Names</small>
+                                        <span class="fw-bold text-dark" id="previewFunctionDisplay" style="font-size: 0.9rem;">-</span>
+                                    </div>
+                                    <button type="button" onclick="goToStep(3)" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1 font-monospace" style="font-size: 0.75rem;">Edit</button>
+                                </div>
+                            </div>
+
+                            <!-- Cost Summary -->
+                            <div class="p-3 rounded-4 mb-4" style="background: #fdfaf5; border: 1px solid #f0eae0;">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="text-muted small">Venue Rent</span>
+                                    <span class="fw-bold text-dark">₹{{ '{:,.0f}'.format(hall.price) }}</span>
+                                </div>
+                                {% if selected_catering %}
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="text-muted small">Catering (est. 200 guests)</span>
+                                    <span class="fw-bold text-dark">₹{{ '{:,.0f}'.format(selected_catering.price * 200) }}</span>
+                                </div>
+                                {% endif %}
+                                {% if selected_decoration %}
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="text-muted small">Decoration</span>
+                                    <span class="fw-bold text-dark">₹{{ '{:,.0f}'.format(selected_decoration.price) }}</span>
+                                </div>
+                                {% endif %}
+                                <hr class="my-2">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="fw-bold text-dark">Total Estimated</span>
+                                    {% set total_est = hall.price + (selected_catering.price * 200 if selected_catering else 0) + (selected_decoration.price if selected_decoration else 0) %}
+                                    <span class="fs-4 fw-bold text-gold">₹{{ '{:,.0f}'.format(total_est) }}</span>
+                                </div>
+                            </div>
+
+                            <button type="submit"
+                                class="btn btn-success w-100 py-3 rounded-3 fw-bold fs-5 mt-2 shadow-sm text-white border-0"
+                                style="background: #28a745;">Confirm & Proceed to Payment</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Contact Details at the Bottom of Sidebar -->
+                {% if current_user.is_authenticated %}
+                <div class="card border-0 shadow-sm rounded-4 p-4"
+                    style="background: #fdfaf5; border: 1px solid #eee !important;">
+                    <h6 class="fw-bold text-gold mb-3 text-uppercase" style="letter-spacing: 1px;">Contact Venue Manager
+                    </h6>
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="rounded-circle bg-white d-flex align-items-center justify-content-center border me-3"
+                            style="width: 45px; height: 45px;">
+                            <i class="fas fa-phone-alt text-gold"></i>
+                        </div>
+                        <div>
+                            <div class="small text-muted">Phone Number</div>
+                            <div class="fw-bold">{{ hall.contact_number or 'Not provided' }}</div>
+                        </div>
+                        <a href="tel:{{ hall.contact_number }}"
+                            class="ms-auto btn btn-sm btn-gold rounded-pill px-3 text-white">Call</a>
+                    </div>
+                    <div class="d-flex align-items-center mb-0">
+                        <div class="rounded-circle bg-white d-flex align-items-center justify-content-center border me-3"
+                            style="width: 45px; height: 45px;">
+                            <i class="fas fa-envelope text-gold"></i>
+                        </div>
+                        <div>
+                            <div class="small text-muted">Email Address</div>
+                            <div class="fw-bold text-truncate" style="max-width: 150px;">{{ hall.email or 'Not provided'
+                                }}</div>
+                        </div>
+                        <a href="mailto:{{ hall.email }}"
+                            class="ms-auto btn btn-sm btn-gold rounded-pill px-3 text-white">Email</a>
+                    </div>
+                </div>
+                {% else %}
+                <div class="card border-0 shadow-sm rounded-4 p-4 text-center"
+                    style="background: #f8f9fa; border: 1px solid #eee !important;">
+                    <p class="small text-muted mb-0">
+                        <i class="fas fa-lock me-1"></i> <a href="{{ url_for('auth.login') }}"
+                            class="text-gold fw-bold text-decoration-none">Login</a> to see contact details and call the
+                        manager
+                    </p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Booking Logic Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Initialize FullCalendar
+            var calendarEl = document.getElementById('availabilityCalendar');
+            var calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: 'dayGridMonth',
+                events: '/api/bookings/{{ hall.id }}',
+                headerToolbar: {
+                    left: 'prev,next today',
+                    center: 'title',
+                    right: 'dayGridMonth'
+                },
+                height: 'auto'
+            });
+            calendar.render();
+
+            const dateInput = document.getElementById('booking_date');
+            const btnNext = document.getElementById('btnNext');
+            const btnBack = document.getElementById('btnBack');
+            const step1 = document.getElementById('step1');
+            const step2 = document.getElementById('step2');
+            const dateDisplay = document.getElementById('selectedDateDisplay');
+
+            // Set min date to today to disable past dates
+            const today = new Date().toISOString().split('T')[0];
+            dateInput.setAttribute('min', today);
+
+            // Restore date if previously selected
+            const savedDate = sessionStorage.getItem('booking_date_{{ hall.id }}');
+            if (savedDate) {
+                dateInput.value = savedDate;
+            }
+
+            // Save date when it changes and validate
+            dateInput.addEventListener('change', function () {
+                const selectedDate = this.value;
+                sessionStorage.setItem('booking_date_{{ hall.id }}', selectedDate);
+
+                // Check if date is booked
+                const bookingAlert = document.getElementById('bookingAlert');
+                const events = calendar.getEvents();
+                const isBooked = events.some(event => {
+                    const eventDate = event.startStr; // Format YYYY-MM-DD
+                    return eventDate === selectedDate;
+                });
+
+                if (isBooked) {
+                    bookingAlert.classList.remove('d-none');
+                    btnNext.disabled = true;
+                    btnNext.style.opacity = '0.5';
+                    btnNext.style.cursor = 'not-allowed';
+                } else {
+                    bookingAlert.classList.add('d-none');
+                    btnNext.disabled = false;
+                    btnNext.style.opacity = '1';
+                    btnNext.style.cursor = 'pointer';
+                }
+            });
+
+            // Navigation Helper
+            window.goToStep = function(step) {
+                const step1 = document.getElementById('step1');
+                const step2 = document.getElementById('step2');
+                const step3 = document.getElementById('step3');
+                const step4 = document.getElementById('step4');
+                
+                step1.style.display = step === 1 ? 'block' : 'none';
+                step2.style.display = step === 2 ? 'block' : 'none';
+                step3.style.display = step === 3 ? 'block' : 'none';
+                step4.style.display = step === 4 ? 'block' : 'none';
+            };
+
+            // Handle Next Click
+            btnNext.addEventListener('click', function () {
+                if (!dateInput.value) {
+                    dateInput.reportValidity();
+                    return;
+                }
+                sessionStorage.setItem('booking_date_{{ hall.id }}', dateInput.value);
+
+                const d = new Date(dateInput.value);
+                const options = { year: 'numeric', month: 'long', day: 'numeric' };
+                dateDisplay.textContent = d.toLocaleDateString('en-US', options);
+
+                goToStep(2);
+            });
+
+            // Handle Back Click
+            btnBack.addEventListener('click', function () {
+                goToStep(1);
+            });
+
+            // Step 3 Event Listeners
+            const btnNextToStep3 = document.getElementById('btnNextToStep3');
+            const btnBackToStep2 = document.getElementById('btnBackToStep2');
+            
+            if (btnNextToStep3) {
+                btnNextToStep3.addEventListener('click', function() {
+                    goToStep(3);
+                });
+            }
+            if (btnBackToStep2) {
+                btnBackToStep2.addEventListener('click', function() {
+                    goToStep(2);
+                });
+            }
+
+            // Step 4 Event Listeners
+            const btnNextToStep4 = document.getElementById('btnNextToStep4');
+            const btnBackToStep3 = document.getElementById('btnBackToStep3');
+            const funcSelect = document.getElementById('function_type');
+            const customFuncInput = document.getElementById('custom_function_type');
+            const hostNamesInput = document.getElementById('host_names');
+
+            if (funcSelect) {
+                funcSelect.addEventListener('change', function () {
+                    if (this.value === 'Other') {
+                        customFuncInput.classList.remove('d-none');
+                        customFuncInput.required = true;
+                    } else {
+                        customFuncInput.classList.add('d-none');
+                        customFuncInput.required = false;
+                    }
+                });
+            }
+
+            if (btnNextToStep4) {
+                btnNextToStep4.addEventListener('click', function () {
+                    if (!funcSelect.value) {
+                        funcSelect.reportValidity();
+                        return;
+                    }
+                    if (funcSelect.value === 'Other' && !customFuncInput.value) {
+                        customFuncInput.reportValidity();
+                        return;
+                    }
+                    if (!hostNamesInput.value) {
+                        hostNamesInput.reportValidity();
+                        return;
+                    }
+
+                    // Format Date for Step 4
+                    const d = new Date(dateInput.value);
+                    const options = { year: 'numeric', month: 'long', day: 'numeric' };
+                    document.getElementById('previewDateDisplay').textContent = d.toLocaleDateString('en-US', options);
+
+                    // Format Function and Host Names for Step 4
+                    const functionVal = funcSelect.value === 'Other' ? customFuncInput.value : funcSelect.value;
+                    document.getElementById('previewFunctionDisplay').innerHTML = `<strong>${functionVal}</strong><br><span class="text-secondary">${hostNamesInput.value}</span>`;
+
+                    goToStep(4);
+                });
+            }
+
+            if (btnBackToStep3) {
+                btnBackToStep3.addEventListener('click', function() {
+                    goToStep(3);
+                });
+            }
+
+            // Clear session storage on successful submit so it doesn't stick forever
+            const bookingForm = document.getElementById('bookingForm');
+            if (bookingForm) {
+                bookingForm.addEventListener('submit', function () {
+                    sessionStorage.removeItem('booking_date_{{ hall.id }}');
+                });
+            }
+
+            // Simple Gallery Logic
+            const heroImg = document.getElementById('heroGalleryImg');
+            const btnPrevImg = document.getElementById('btnPrevImg');
+            const btnNextImg = document.getElementById('btnNextImg');
+
+            if (heroImg && btnPrevImg && btnNextImg) {
+                // Use the original image plus some high quality unsplash defaults to cycle through
+                const originalSrc = heroImg.getAttribute('src');
+                let images = [originalSrc];
+
+                {% if 'Rudra' in hall.name %}
+                images.push(
+                    'https://res.cloudinary.com/djjbplhl2/image/upload/v1769517074/Celebrations_1920x950_5_rndqt5.webp',
+                    'https://res.cloudinary.com/djjbplhl2/image/upload/v1769517068/the-royal-room-banquet_yyfrmx.jpg',
+                    'https://res.cloudinary.com/djjbplhl2/image/upload/v1769517069/discover-azure-4_z4tpm3.jpg'
+                );
+                {% elif 'Kailash' in hall.name %}
+                images.push(
+                    'https://res.cloudinary.com/djjbplhl2/image/upload/v1769592003/whatsapp-image-2024-08-16-at-3-58-56-pm-1-4-15-39427-172430947451418_15_39427-174439261872973_zqt5up.webp',
+                    'https://res.cloudinary.com/djjbplhl2/image/upload/v1769592002/the-ideal-place_15_39427_jhxnfr.webp'
+                );
+                {% elif 'Radhika' in hall.name %}
+                images.push(
+                    'https://res.cloudinary.com/djjbplhl2/image/upload/v1769596088/21f62bb5-0b9a-4a8a-b956-67c4bd2fde9c_15_63181-160491023282359_ntemwo.webp',
+                    'https://res.cloudinary.com/djjbplhl2/image/upload/v1769596087/b55e6e04-d367-4dce-80fc-f32c7a20cdb6_15_63181-160491023716305_bkgbig.webp'
+                );
+                {% else %}
+                images.push(
+                    'https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=1600&q=80',
+                    'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=1600&q=80',
+                    'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=1600&q=80'
+                );
+                {% endif %}
+
+                let currentIdx = 0;
+
+                btnNextImg.addEventListener('click', function () {
+                    currentIdx = (currentIdx + 1) % images.length;
+                    heroImg.src = images[currentIdx];
+                });
+
+                btnPrevImg.addEventListener('click', function () {
+                    currentIdx = (currentIdx - 1 + images.length) % images.length;
+                    heroImg.src = images[currentIdx];
+                });
+            }
+        });
+    </script>
+</div>
+</div>
+
+<script>
+    let mapDetail, directionsService, directionsRenderer, placesService, geocoder;
+    let venueLocation = null;
+    const venueAddress = "{{ hall.location }}";
+
+    function initDetailMap() {
+        geocoder = new google.maps.Geocoder();
+        directionsService = new google.maps.DirectionsService();
+        directionsRenderer = new google.maps.DirectionsRenderer();
+
+        mapDetail = new google.maps.Map(document.getElementById("mapDetail"), {
+            zoom: 14,
+            center: { lat: 20.5937, lng: 78.9629 }, // Fallback center
+            mapTypeControl: false
+        });
+
+        directionsRenderer.setMap(mapDetail);
+        placesService = new google.maps.places.PlacesService(mapDetail);
+
+        // Geocode venue address
+        geocoder.geocode({ 'address': venueAddress + ', India' }, function (results, status) {
+            if (status === 'OK') {
+                venueLocation = results[0].geometry.location;
+                mapDetail.setCenter(venueLocation);
+                new google.maps.Marker({
+                    map: mapDetail,
+                    position: venueLocation,
+                    title: "{{ hall.name }}",
+                    animation: google.maps.Animation.DROP
+                });
+            } else {
+                console.error("Geocoding failed: " + status);
+            }
+        });
+
+        document.getElementById('btnDirections').addEventListener('click', getDirections);
+        document.getElementById('btnHotels').addEventListener('click', findHotels);
+    }
+
+    function getDirections() {
+        if (!navigator.geolocation) {
+            alert('Geolocation is not supported by your browser');
+            return;
+        }
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                const userLoc = {
+                    lat: position.coords.latitude,
+                    lng: position.coords.longitude
+                };
+
+                const request = {
+                    origin: userLoc,
+                    destination: venueLocation,
+                    travelMode: 'DRIVING'
+                };
+
+                directionsService.route(request, (result, status) => {
+                    if (status == 'OK') {
+                        directionsRenderer.setDirections(result);
+                        const route = result.routes[0].legs[0];
+                        const routeDiv = document.getElementById('routeDetails');
+                        routeDiv.innerHTML = `<strong><i class="fas fa-car-side me-2"></i> Distance:</strong> ${route.distance.text} | <strong>Duration:</strong> ${route.duration.text}`;
+                        routeDiv.classList.remove('d-none');
+                    } else {
+                        alert('Could not calculate directions reliably: ' + status);
+                    }
+                });
+            },
+            () => { alert('Unable to retrieve your location for directions. Make sure location permissions are permitted.'); },
+            { enableHighAccuracy: true }
+        );
+    }
+
+    function findHotels() {
+        if (!venueLocation) return;
+
+        const request = {
+            location: venueLocation,
+            radius: '5000',
+            type: ['lodging']
+        };
+
+        placesService.nearbySearch(request, (results, status) => {
+            if (status === google.maps.places.PlacesServiceStatus.OK) {
+                const hotelsList = document.getElementById('hotelsList');
+                hotelsList.innerHTML = '<h5 class="w-100 font-heading fw-bold mb-3 mt-4">Nearby Hotels Ranked By Google</h5>';
+
+                // Show top 6 hotels
+                results.slice(0, 6).forEach(place => {
+                    // Create marker
+                    new google.maps.Marker({
+                        map: mapDetail,
+                        position: place.geometry.location,
+                        icon: 'http://maps.google.com/mapfiles/ms/icons/blue-dot.png',
+                        title: place.name
+                    });
+
+                    const rating = place.rating ? place.rating : 'N/A';
+                    // Add to list
+                    hotelsList.innerHTML += `
+                        <div class="col-md-6 col-lg-4">
+                            <div class="card h-100 shadow-sm border-0 p-3" style="border-radius:12px; background: #fff;">
+                                <h6 class="fw-bold text-dark mb-1" style="font-size:0.95rem;">${place.name}</h6>
+                                <p class="small text-muted mb-0"><i class="fas fa-star text-warning"></i> ${rating} Rating</p>
+                            </div>
+                        </div>
+                    `;
+                });
+                hotelsList.classList.remove('d-none');
+            } else {
+                alert('No nearby hotels found or Places API not enabled (Requires Billing).');
+            }
+        });
+    }
+</script>
+<script async defer
+    src="https://maps.googleapis.com/maps/api/js?key={{ google_api_key }}&libraries=places&callback=initDetailMap"></script>
+
+{% include 'shared/footer.html' %}

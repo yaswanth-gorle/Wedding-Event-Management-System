@@ -1,0 +1,48 @@
+{% include 'shared/navbar.html' %}
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="font-heading mb-0"><i class="far fa-bell me-2"></i> Notifications</h2>
+                {% if unread_notifications_count > 0 %}
+                <form action="{{ url_for('main.read_all_notifications') }}" method="POST" class="m-0">
+                    <button type="submit" class="btn btn-outline-primary btn-sm"><i
+                            class="fas fa-check-double me-1"></i> Mark All as Read</button>
+                </form>
+                {% endif %}
+            </div>
+
+            <div class="card shadow-sm border-0">
+                <div class="list-group list-group-flush">
+                    {% for notification in notifications %}
+                    <a href="{{ url_for('main.read_notification', notif_id=notification.id) }}"
+                        class="list-group-item list-group-item-action p-4 {% if not notification.is_read %}bg-light border-start border-4 border-primary{% endif %}">
+                        <div class="d-flex w-100 justify-content-between align-items-center mb-1">
+                            <h6 class="mb-0 {% if not notification.is_read %}fw-bold{% endif %}">
+                                {% if not notification.is_read %}
+                                <span class="d-inline-block bg-primary rounded-circle me-2"
+                                    style="width: 8px; height: 8px;"></span>
+                                {% endif %}
+                                {{ notification.message }}
+                            </h6>
+                            <small class="text-muted">{{ notification.created_at.strftime('%d %b, %I:%M %p') }}</small>
+                        </div>
+                    </a>
+                    {% else %}
+                    <div class="card-body text-center py-5">
+                        <i class="far fa-bell-slash text-muted mb-3" style="font-size: 3rem;"></i>
+                        <h5 class="text-muted font-heading">No notifications yet</h5>
+                        <p class="text-muted">When you get updates, they'll show up here.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <a href="{{ url_for('main.customer_dashboard') if current_user.role == 'customer' else url_for('admin.dashboard') if current_user.role == 'admin' else url_for('owner.dashboard') }}"
+                    class="btn btn-primary" style="background: var(--gold); border: none;">Back to Dashboard</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% include 'shared/footer.html' %}

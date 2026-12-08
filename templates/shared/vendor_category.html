@@ -1,0 +1,20 @@
+{% include 'shared/navbar.html' %}
+
+<div class="container py-5 mt-5 text-center" style="min-height: 70vh;">
+    <h1 class="font-heading" style="color: var(--gold);">{{ category }} Services</h1>
+    <p class="lead text-muted mt-3">Browse top-rated {{ category | lower }} vendors for your special day.</p>
+    
+    <div class="row mt-5 justify-content-center">
+        <div class="col-md-8">
+            <div class="alert alert-info border-0 rounded-4 shadow-sm py-4">
+                <i class="fas fa-info-circle fs-3 mb-3" style="color: var(--gold);"></i>
+                <h5>Coming Soon!</h5>
+                <p class="mb-0">We are currently onboarding the best {{ category | lower }} professionals. Check back soon for a complete list of vendors!</p>
+            </div>
+        </div>
+    </div>
+    
+    <a href="{{ url_for('main.generic_vendors') }}" class="btn btn-outline-dark mt-4 px-4 py-2 rounded-pill">View All Vendors</a>
+</div>
+
+{% include 'shared/footer.html' %}

@@ -1,0 +1,249 @@
+{% include 'shared/navbar.html' %}
+<div class="container mt-5 mb-5">
+    <div class="text-center mb-5">
+        <h2 class="font-heading">Premium Function Halls</h2>
+        {% if selected_state %}
+            <p class="text-muted">Discover top-rated luxury venues in <strong>{{ selected_state.name }}</strong>.</p>
+        {% else %}
+            <p class="text-muted">Discover top-rated luxury venues for your spectacular event.</p>
+        {% endif %}
+    </div>
+
+    {% if selected_state and districts %}
+    <!-- District Selection Circles -->
+    <div class="district-selector-container mb-5">
+        <div class="d-flex overflow-auto pb-3 gap-4 px-3" style="scrollbar-width: thin; -ms-overflow-style: none;">
+            {% set colors = ['#FFD97D', '#FFB38E', '#CDE5F4', '#D4B2A7', '#FFD97D', '#FFB38E', '#CDE5F4', '#D4B2A7'] %}
+            {% for district in districts %}
+                <a href="{{ url_for('main.view_halls', location=district.name, state_id=selected_state.id) }}" class="text-decoration-none text-center district-item">
+                    <div class="district-circle mb-2 mx-auto" style="background-color: {{ colors[loop.index0 % colors|length] }};">
+                        <span class="district-initial">{{ district.name[0] | upper }}</span>
+                    </div>
+                    <div class="district-name text-dark small fw-medium">{{ district.name }}</div>
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <style>
+        .district-selector-container {
+            user-select: none;
+        }
+        .district-item {
+            min-width: 100px;
+            transition: transform 0.2s ease;
+        }
+        .district-item:hover {
+            transform: translateY(-5px);
+        }
+        .district-circle {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+        .district-initial {
+            font-size: 1.8rem;
+            font-weight: 500;
+            color: #444;
+            font-family: 'Outfit', sans-serif;
+        }
+        .district-name {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 110px;
+            font-family: 'Outfit', sans-serif;
+        }
+    </style>
+    {% endif %}
+
+    <!-- Search / Filter Card -->
+    <div class="card shadow-sm border-0 rounded-4 mb-5" style="background: #f9f9f7;">
+        <div class="card-body p-4">
+            <form action="{{ url_for('main.view_halls') }}" method="GET" class="row g-3 align-items-end">
+                {% if selected_state %}
+                <input type="hidden" name="state_id" value="{{ selected_state.id }}">
+                {% endif %}
+                <div class="col-md-4">
+                    <label class="form-label text-muted small fw-bold text-uppercase">Location</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-0 text-muted"><i
+                                class="fas fa-map-marker-alt"></i></span>
+                        <input type="text" name="location" value="{{ location_query }}"
+                            class="form-control bg-white border-0" placeholder="e.g. Mumbai">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label text-muted small fw-bold text-uppercase">Max Budget (₹)</label>
+                    <input type="number" name="max_price" value="{{ max_price }}" class="form-control bg-white border-0"
+                        placeholder="Any amount">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label text-muted small fw-bold text-uppercase">Min Guest Capacity</label>
+                    <input type="number" name="min_capacity" value="{{ min_capacity }}"
+                        class="form-control bg-white border-0" placeholder="e.g. 500">
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-gold w-100 fw-bold border-0"
+                        style="background: var(--gold); color: white; padding: 10px;">Search</button>
+                    {% if location_query or max_price or min_capacity %}
+                    <div class="text-center mt-2">
+                        <a href="{{ url_for('main.view_halls') }}" class="small text-muted text-decoration-none">Clear
+                            filters</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- View Toggle -->
+    <div class="d-flex justify-content-end mb-3">
+        <div class="btn-group shadow-sm" role="group">
+            <input type="radio" class="btn-check" name="btnradio" id="btnList" autocomplete="off" checked
+                onchange="toggleView('list')">
+            <label class="btn btn-outline-dark px-4" for="btnList"><i class="fas fa-list me-2"></i> List View</label>
+
+            <input type="radio" class="btn-check" name="btnradio" id="btnMap" autocomplete="off"
+                onchange="toggleView('map')">
+            <label class="btn btn-outline-dark px-4" for="btnMap"><i class="fas fa-map-marked-alt me-2"></i> Map
+                View</label>
+        </div>
+    </div>
+
+    <!-- Map Container -->
+    <div id="mapView" style="display: none; height: 600px; width: 100%; border-radius: 15px;"
+        class="mb-5 shadow-sm border"></div>
+
+    <div id="listView" class="row g-4 mt-2">
+        {% for hall in halls %}
+        <div class="col-lg-4 col-md-6">
+            <div class="decor-card">
+                <div class="decor-img-wrapper" style="height: 250px;">
+                    {% if hall.approved %}
+                    <div class="decor-popular-badge bg-success">Verified</div>
+                    {% endif %}
+
+                    {% if hall.image %}
+                    {% if hall.image.startswith('http') %}
+                    <img src="{{ hall.image }}" alt="{{ hall.name }}">
+                    {% else %}
+                    <img src="{{ url_for('static', filename='uploads/halls/' ~ hall.image) }}" alt="{{ hall.name }}">
+                    {% endif %}
+                    {% else %}
+                    <img src="{{ url_for('static', filename='images/default.png') }}" alt="{{ hall.name }}">
+                    {% endif %}
+                </div>
+
+                <div class="decor-content" style="padding-top: 15px; margin-top: 0;">
+                    <div class="text-start">
+                        <h3 class="decor-title mb-2" style="font-size: 1.3rem;">{{ hall.name }}</h3>
+                        <p class="text-muted mb-2 small"><i class="fas fa-map-marker-alt text-gold me-1"></i> <a
+                                href="https://maps.google.com/maps?q={{ hall.location | urlencode }}" target="_blank"
+                                class="text-decoration-none text-muted transition-all"
+                                onmouseover="this.style.color='#d4af37'; this.classList.remove('text-muted');"
+                                onmouseout="this.classList.add('text-muted'); this.style.color='';">{{ hall.location or
+                                'Mumbai, Maharashtra' }}</a></p>
+                        <p class="decor-subtitle fw-light"
+                            style="font-size: 0.9rem; line-height: 1.4; height: 40px; overflow: hidden;">{{
+                            hall.description }}</p>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-3 mt-3 border-top pt-3">
+                        <div>
+                            <span class="text-muted small d-block">Price per day</span>
+                            <span class="decor-price mb-0" style="font-size: 1.4rem;">₹{{ '{:,.0f}'.format(hall.price)
+                                }}</span>
+                        </div>
+                        <div class="text-end">
+                            <span class="text-muted small d-block">Capacity</span>
+                            <span class="fw-bold"><i class="fas fa-users text-gold me-1"></i> {{ hall.capacity }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="position-absolute bottom-0 start-0 w-100 p-4 text-center pb-4 pt-0"
+                    style="background: white; z-index: 10;">
+                    <a href="{{ url_for('main.hall_details', hall_id=hall.id) }}" class="btn btn-select-package w-100">View
+                        Details & Book</a>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12 text-center py-5">
+            <p class="text-muted lead">No halls approved and available yet. Please check back later.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+    function toggleView(view) {
+        if (view === 'map') {
+            document.getElementById('listView').style.display = 'none';
+            document.getElementById('mapView').style.display = 'block';
+            if (typeof initMap === 'function' && !window.mapInitialized) {
+                initMap();
+            }
+        } else {
+            document.getElementById('listView').style.display = 'flex';
+            document.getElementById('mapView').style.display = 'none';
+        }
+    }
+
+    const hallsData = {{ halls_json | safe }};
+    let map;
+    let geocoder;
+
+    function initMap() {
+        window.mapInitialized = true;
+        geocoder = new google.maps.Geocoder();
+        const center = { lat: 20.5937, lng: 78.9629 }; // Center of India
+
+        map = new google.maps.Map(document.getElementById("mapView"), {
+            zoom: 5,
+            center: center,
+            mapTypeControl: false,
+        });
+
+        const infoWindow = new google.maps.InfoWindow();
+        const bounds = new google.maps.LatLngBounds();
+
+        hallsData.forEach(hall => {
+            geocoder.geocode({ 'address': hall.location + ', India' }, function (results, status) {
+                if (status === 'OK') {
+                    const position = results[0].geometry.location;
+                    const marker = new google.maps.Marker({
+                        map: map,
+                        position: position,
+                        title: hall.name,
+                        animation: google.maps.Animation.DROP
+                    });
+
+                    bounds.extend(position);
+                    map.fitBounds(bounds);
+
+                    const contentStr = `
+                        <div style="max-width:250px;">
+                            <h6 class="fw-bold mb-1">${hall.name}</h6>
+                            <p class="small text-muted mb-2">${hall.location}</p>
+                            <p class="fw-bold text-success mb-2">₹${hall.price.toLocaleString()}</p>
+                            <a href="/hall/${hall.id}" class="btn btn-sm text-white w-100" style="background:#d4af37;">Book Now</a>
+                        </div>
+                    `;
+
+                    marker.addListener("click", () => {
+                        infoWindow.setContent(contentStr);
+                        infoWindow.open(map, marker);
+                    });
+                }
+            });
+        });
+    }
+</script>
+<script async defer src="https://maps.googleapis.com/maps/api/js?key={{ google_api_key }}&callback=initMap"></script>
+{% include 'shared/footer.html' %}

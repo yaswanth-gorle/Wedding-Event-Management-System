@@ -1,0 +1,163 @@
+{% include 'shared/navbar.html' %}
+<div class="container mt-5 mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="font-heading mb-1"><i class="fas fa-building me-2 text-primary"></i>Manage Halls</h2>
+            <p class="text-muted mb-0">View, approve, revoke, or delete all hall listings on the platform.</p>
+        </div>
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary shadow-sm">
+            <i class="fas fa-arrow-left me-2"></i> Back to Dashboard
+        </a>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ 'success' if category == 'success' else 'danger' if category == 'danger' else 'warning' }} alert-dismissible fade show rounded-3" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- Stats Bar -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 text-center py-3">
+                <div class="h4 fw-bold text-primary mb-0">{{ halls|length }}</div>
+                <div class="text-muted small">Total Halls</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 text-center py-3">
+                <div class="h4 fw-bold text-success mb-0">{{ halls|selectattr('approved')|list|length }}</div>
+                <div class="text-muted small">Approved</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 text-center py-3">
+                <div class="h4 fw-bold text-warning mb-0">{{ halls|rejectattr('approved')|list|length }}</div>
+                <div class="text-muted small">Pending</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 text-center py-3">
+                <a href="{{ url_for('admin.approve_halls') }}" class="text-decoration-none">
+                    <div class="h4 fw-bold text-info mb-0"><i class="fas fa-tasks"></i></div>
+                    <div class="text-muted small">Pending Approvals</div>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light text-muted">
+                        <tr>
+                            <th class="ps-4 py-3 fw-bold border-0" style="width: 90px;">Image</th>
+                            <th class="py-3 fw-bold border-0">Hall Details</th>
+                            <th class="py-3 fw-bold border-0">Owner</th>
+                            <th class="py-3 fw-bold border-0 text-center">Price/Day</th>
+                            <th class="py-3 fw-bold border-0 text-center">Capacity</th>
+                            <th class="py-3 fw-bold border-0 text-center">Status</th>
+                            <th class="pe-4 py-3 fw-bold border-0 text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for hall in halls %}
+                        <tr>
+                            <td class="ps-4 py-3">
+                                <div class="rounded-3 overflow-hidden shadow-sm" style="width: 72px; height: 54px; background: #f8f9fa;">
+                                    {% if hall.image %}
+                                    <img src="{{ url_for('static', filename='uploads/halls/' ~ hall.image) }}"
+                                        class="w-100 h-100" style="object-fit: cover;" alt="{{ hall.name }}">
+                                    {% else %}
+                                    <div class="d-flex align-items-center justify-content-center h-100 text-muted">
+                                        <i class="far fa-image fa-lg"></i>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td class="py-3">
+                                <h6 class="mb-1 fw-bold">{{ hall.name }}</h6>
+                                <small class="text-muted"><i class="fas fa-map-marker-alt me-1"></i>{{ hall.location or 'N/A' }}</small>
+                            </td>
+                            <td class="py-3">
+                                <div class="d-flex align-items-center">
+                                    <div class="rounded-circle bg-secondary bg-opacity-10 text-secondary d-flex align-items-center justify-content-center me-2 fw-bold"
+                                        style="width: 34px; height: 34px; font-size: 0.75rem;">
+                                        {{ hall.owner.name[:2].upper() }}
+                                    </div>
+                                    <span class="fw-semibold">{{ hall.owner.name }}</span>
+                                </div>
+                            </td>
+                            <td class="py-3 text-center">
+                                <span class="badge bg-light text-dark border px-3 py-2">₹{{ '{:,.0f}'.format(hall.price) }}</span>
+                            </td>
+                            <td class="py-3 text-center text-muted">
+                                <i class="fas fa-users me-1"></i>{{ hall.capacity }}
+                            </td>
+                            <td class="py-3 text-center">
+                                {% if hall.approved %}
+                                <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill px-3 py-2">
+                                    <i class="fas fa-check-circle me-1"></i>Approved
+                                </span>
+                                {% else %}
+                                <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 rounded-pill px-3 py-2">
+                                    <i class="fas fa-clock me-1"></i>Pending
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td class="pe-4 py-3 text-end">
+                                <div class="d-flex justify-content-end gap-2 flex-wrap">
+                                    <a href="{{ url_for('main.hall_details', hall_id=hall.id) }}"
+                                        class="btn btn-sm btn-outline-primary rounded-pill px-3" target="_blank" title="View Hall">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <form action="{{ url_for('admin.toggle_hall_status', hall_id=hall.id) }}" method="POST" class="d-inline">
+                                        {% if hall.approved %}
+                                        <button type="submit" class="btn btn-sm btn-outline-warning rounded-pill px-3" title="Revoke Approval">
+                                            <i class="fas fa-ban me-1"></i>Revoke
+                                        </button>
+                                        {% else %}
+                                        <button type="submit" class="btn btn-sm btn-success rounded-pill px-3" title="Approve Hall">
+                                            <i class="fas fa-check me-1"></i>Approve
+                                        </button>
+                                        {% endif %}
+                                    </form>
+                                    <form action="{{ url_for('admin.delete_any_hall', hall_id=hall.id) }}" method="POST" class="d-inline"
+                                        onsubmit="return confirm('Are you sure you want to permanently delete {{ hall.name }}?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3" title="Delete Hall">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="7" class="text-center py-5">
+                                <div class="text-muted">
+                                    <i class="fas fa-building fa-3x mb-3 opacity-25"></i>
+                                    <h5 class="font-heading text-dark">No Halls Listed</h5>
+                                    <p class="mb-0">No halls have been added to the platform yet.</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% if halls|length > 0 %}
+        <div class="card-footer bg-white border-top py-3 text-muted small">
+            Showing {{ halls|length }} hall(s) total
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% include 'shared/footer.html' %}

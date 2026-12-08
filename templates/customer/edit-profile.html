@@ -1,0 +1,39 @@
+{% include 'shared/navbar.html' %}
+<div class="container mt-5 mb-5 pb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+                <div class="card-header text-white text-center py-3" style="background: linear-gradient(135deg, var(--gold), #d6925b); border-bottom: none;">
+                    <h4 class="mb-0 font-heading text-white">Edit Profile</h4>
+                </div>
+                <div class="card-body p-4 bg-white">
+                    <div class="text-center mb-4">
+                        <img src="{{ url_for('static', filename='uploads/users/' ~ current_user.profile_image) }}"
+                            class="rounded-circle border shadow-sm" width="120" height="120" style="object-fit: cover;"
+                            onerror="this.src='{{ url_for('static', filename='images/default.png') }}'">
+                    </div>
+                    <form method="POST" action="{{ url_for('main.edit_profile') }}" enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Full Name</label>
+                            <input type="text" name="name" class="form-control rounded-3" value="{{ current_user.name }}"
+                                required style="padding: 10px 15px;">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Email (Read-only)</label>
+                            <input type="email" class="form-control rounded-3" value="{{ current_user.email }}" readonly disabled style="padding: 10px 15px; background-color: #f8f9fa;">
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label small fw-bold">Update Profile Image</label>
+                            <input type="file" name="profile_image" class="form-control rounded-3" accept="image/*" style="padding: 8px 12px;">
+                        </div>
+                        <button type="submit" class="btn btn-gold w-100 fw-bold border-0 py-2.5 rounded-3 text-white" style="background: var(--gold);">Save Changes</button>
+                    </form>
+                </div>
+            </div>
+            <div class="mt-4 text-center">
+                <a href="{{ url_for('main.customer_dashboard') }}" class="btn btn-outline-dark px-4 py-2 rounded-3 text-decoration-none small"><i class="fas fa-arrow-left me-2"></i>Back to Dashboard</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% include 'shared/footer.html' %}

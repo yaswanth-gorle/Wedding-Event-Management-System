@@ -1,0 +1,244 @@
+{% include 'shared/navbar.html' %}
+
+<div class="container mt-5 mb-5">
+    <div class="row">
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0 rounded-4 sticky-top"
+                style="top: 90px; background: #f9f9f7; z-index: 1000;">
+                <div class="card-body p-4">
+                    <h3 class="font-heading mb-4">AI Recommendation</h3>
+                    <p class="text-muted small">Let our algorithm find the perfect venue for your special day.</p>
+
+                    <form action="{{ url_for('main.venue_recommendations') }}" method="POST">
+                        <div class="mb-3">
+                            <label class="form-label text-muted small fw-bold text-uppercase">Budget (₹)</label>
+                            <input type="number" name="budget" value="{{ form_data.get('budget', '') }}"
+                                class="form-control bg-white border-0" placeholder="e.g. 200000" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted small fw-bold text-uppercase">Guest Count</label>
+                            <input type="number" name="guest_count" value="{{ form_data.get('guest_count', '') }}"
+                                class="form-control bg-white border-0" placeholder="e.g. 500" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-muted small fw-bold text-uppercase">Location
+                                Preference</label>
+                            <input type="text" name="location" value="{{ form_data.get('location', '') }}"
+                                class="form-control bg-white border-0" placeholder="e.g. Mumbai">
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label text-muted small fw-bold text-uppercase">Event Type</label>
+                            <select name="event_type" class="form-select bg-white border-0">
+                                <option value="wedding" {% if form_data.get('event_type')=='wedding' %}selected{% endif
+                                    %}>Wedding</option>
+                                <option value="engagement" {% if form_data.get('event_type')=='engagement' %}selected{%
+                                    endif %}>Engagement</option>
+                                <option value="reception" {% if form_data.get('event_type')=='reception' %}selected{%
+                                    endif %}>Reception</option>
+                                <option value="party" {% if form_data.get('event_type')=='party' %}selected{% endif %}>
+                                    Other Party</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-gold w-100 fw-bold border-0 py-3"
+                            style="background: var(--gold); color: white;">Generate Recommendations</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            {% if halls %}
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="font-heading m-0">Top Matches for You</h2>
+                <span class="badge bg-gold text-dark">{{ halls|length }} Venues Found</span>
+            </div>
+
+            <div class="row g-4">
+                {% for hall in halls %}
+                <div class="col-12">
+                    <div class="card shadow-sm border-0 rounded-4 overflow-hidden decor-card-horizontal">
+                        <div class="row g-0">
+                            <div class="col-md-5">
+                                <div class="position-relative h-100">
+                                    {% if hall.image %}
+                                    {% if hall.image.startswith('http') %}
+                                    <img src="{{ hall.image }}" class="img-fluid h-100 w-100" style="object-fit: cover;"
+                                        alt="{{ hall.name }}">
+                                    {% else %}
+                                    <img src="{{ url_for('static', filename='uploads/halls/' ~ hall.image) }}"
+                                        class="img-fluid h-100 w-100" style="object-fit: cover;" alt="{{ hall.name }}">
+                                    {% endif %}
+                                    {% endif %}
+                                    <div class="position-absolute top-0 start-0 m-3">
+                                        <span class="badge bg-white text-dark shadow-sm">Match #{{ loop.index }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-7">
+                                <div class="card-body p-4 d-flex flex-column h-100">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <h4 class="card-title m-0">{{ hall.name }}</h4>
+                                        <div class="text-gold">
+                                            <i class="fas fa-star"></i> {{ "%.1f"|format(hall.average_rating) }}
+                                        </div>
+                                    </div>
+                                    <p class="text-muted small mb-3"><i class="fas fa-map-marker-alt me-1"></i> {{
+                                        hall.location }}</p>
+                                    <p class="text-muted small flex-grow-1">{{ hall.description[:150] }}...</p>
+
+                                    <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
+                                        <div>
+                                            <span class="text-muted small d-block">Price</span>
+                                            <span class="fw-bold text-dark h5 mb-0">₹{{ "{:,.0f}".format(hall.price)
+                                                }}</span>
+                                        </div>
+                                        <div>
+                                            <span class="text-muted small d-block text-end">Capacity</span>
+                                            <span class="fw-bold text-dark h5 mb-0"><i
+                                                    class="fas fa-users me-1 small"></i> {{ hall.capacity }}</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="mt-4">
+                                        <a href="{{ url_for('main.hall_details', hall_id=hall.id) }}"
+                                            class="btn btn-gold w-100 border-0"
+                                            style="background: var(--gold); color: white;">View Details</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% elif request.method == 'POST' %}
+            <div class="text-center py-5">
+                <div class="mb-4">
+                    <i class="fas fa-search-minus fa-4x text-muted opacity-25"></i>
+                </div>
+                <h3>No Perfect Match Found</h3>
+                <p class="text-muted">Try adjusting your budget or guest count to see more options.</p>
+            </div>
+            {% else %}
+            <div class="text-center py-5 bg-light rounded-4 border-dashed">
+                <div class="mb-4">
+                    <i class="fas fa-magic fa-4x text-gold opacity-50"></i>
+                </div>
+                <h3>Your Recommendations Await</h3>
+                <p class="text-muted">Fill out the form on the left to discover your dream wedding venue.</p>
+            </div>
+            {% endif %}
+
+            {% if request.method == 'POST' %}
+            <!-- Budget Breakdown Section (Merged from Budget Planner) -->
+            <div class="mt-5">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h3 class="font-heading m-0"><i class="fas fa-calculator text-gold me-2"></i> Estimated Budget
+                        Breakdown</h3>
+                    <div class="text-gold fw-bold fs-4">₹{{ "{:,.0f}".format(form_data.get('budget', 0)|float) }}</div>
+                </div>
+
+                <div class="card shadow-sm border-0 rounded-4 mb-4 bg-white">
+                    <div class="card-body p-4">
+                        <!-- Progress Bars -->
+                        <div class="progress mb-4" style="height: 25px; border-radius: 15px;">
+                            <div class="progress-bar" role="progressbar" style="width: 40%; background-color: #d4af37;"
+                                title="Venue: 40%"></div>
+                            <div class="progress-bar" role="progressbar" style="width: 30%; background-color: #e6c86e;"
+                                title="Catering: 30%"></div>
+                            <div class="progress-bar" role="progressbar" style="width: 15%; background-color: #f0e6d2;"
+                                title="Decoration: 15%"></div>
+                            <div class="progress-bar" role="progressbar" style="width: 10%; background-color: #9ea7b0;"
+                                title="Photography: 10%"></div>
+                            <div class="progress-bar" role="progressbar" style="width: 5%; background-color: #e0e4e8;"
+                                title="Miscellaneous: 5%"></div>
+                        </div>
+
+                        <!-- Legend Details -->
+                        {% set total_b = form_data.get('budget', 0)|float %}
+                        {% set g_count = [form_data.get('guest_count', 1)|int, 1]|max %}
+                        {% set cat_total = total_b * 0.30 %}
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="p-3 border rounded-3 position-relative"
+                                    style="border-left: 4px solid #d4af37 !important;">
+                                    <div
+                                        class="text-muted small fw-bold text-uppercase mb-1 d-flex justify-content-between">
+                                        <span>Venue (40%)</span> <i class="fas fa-map-marker-alt text-gold"></i>
+                                    </div>
+                                    <div class="fs-4 fw-bold text-dark">₹{{ "{:,.0f}".format(total_b * 0.40) }}</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="p-3 border rounded-3 position-relative"
+                                    style="border-left: 4px solid #e6c86e !important;">
+                                    <div
+                                        class="text-muted small fw-bold text-uppercase mb-1 d-flex justify-content-between">
+                                        <span>Catering (30%)</span> <i class="fas fa-utensils text-gold"></i>
+                                    </div>
+                                    <div class="fs-4 fw-bold text-dark">₹{{ "{:,.0f}".format(cat_total) }}</div>
+                                    <div class="small text-muted mt-1">~₹{{ "{:,.0f}".format(cat_total / g_count) }} /
+                                        guest</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="p-3 border rounded-3 position-relative"
+                                    style="border-left: 4px solid #f0e6d2 !important;">
+                                    <div
+                                        class="text-muted small fw-bold text-uppercase mb-1 d-flex justify-content-between">
+                                        <span>Decoration (15%)</span> <i class="fas fa-gem text-gold"></i>
+                                    </div>
+                                    <div class="fs-4 fw-bold text-dark">₹{{ "{:,.0f}".format(total_b * 0.15) }}</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="p-3 border rounded-3 position-relative"
+                                    style="border-left: 4px solid #9ea7b0 !important;">
+                                    <div
+                                        class="text-muted small fw-bold text-uppercase mb-1 d-flex justify-content-between">
+                                        <span>Photography (10%)</span> <i class="fas fa-camera text-gold"></i>
+                                    </div>
+                                    <div class="fs-4 fw-bold text-dark">₹{{ "{:,.0f}".format(total_b * 0.10) }}</div>
+                                </div>
+                            </div>
+                            <div class="col-md-12">
+                                <div class="p-3 border rounded-3 position-relative"
+                                    style="border-left: 4px solid #e0e4e8 !important;">
+                                    <div
+                                        class="text-muted small fw-bold text-uppercase mb-1 d-flex justify-content-between">
+                                        <span>Miscellaneous (5%)</span> <i class="fas fa-box-open text-gold"></i>
+                                    </div>
+                                    <div class="fs-4 fw-bold text-dark">₹{{ "{:,.0f}".format(total_b * 0.05) }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+    .decor-card-horizontal {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .decor-card-horizontal:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1) !important;
+    }
+
+    .btn-gold:hover {
+        background: #b8860b !important;
+        transform: scale(1.02);
+    }
+
+    .border-dashed {
+        border: 2px dashed #dee2e6 !important;
+    }
+</style>
+
+{% include 'shared/footer.html' %}

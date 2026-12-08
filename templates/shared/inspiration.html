@@ -1,0 +1,152 @@
+{% include 'shared/navbar.html' %}
+
+<div class="container mt-5 mb-5" style="min-height: 70vh;">
+    <div class="text-center mb-5 animate__animated animate__fadeInDown">
+        <h2 class="font-heading" style="font-size: 2.8rem;">Wedding Inspiration</h2>
+        <p class="text-muted fs-5">Discover breathtaking ideas for your special day.</p>
+        
+        <div class="mt-4 filter-buttons">
+            <button class="btn btn-outline-dark mx-1 filter-btn active rounded-pill px-4 py-2" data-filter="all">All Ideas</button>
+            <button class="btn btn-outline-dark mx-1 filter-btn rounded-pill px-4 py-2" data-filter="Decoration">Decoration</button>
+            <button class="btn btn-outline-dark mx-1 filter-btn rounded-pill px-4 py-2" data-filter="Mandap">Mandaps</button>
+            <button class="btn btn-outline-dark mx-1 filter-btn rounded-pill px-4 py-2" data-filter="Theme">Themes</button>
+            <button class="btn btn-outline-dark mx-1 filter-btn rounded-pill px-4 py-2" data-filter="Dress">Dresses</button>
+        </div>
+    </div>
+
+    <!-- Masonry Grid -->
+    <div class="masonry-grid animate__animated animate__fadeInUp" id="masonryContainer">
+        {% for item in inspirations %}
+        <div class="masonry-item" data-category="{{ item.category }}">
+            <div class="inspiration-card">
+                <img src="{{ item.image_url }}" alt="{{ item.title }}" loading="lazy">
+                <div class="inspiration-overlay">
+                    <h5 class="text-white font-heading m-0 mb-1" style="text-shadow: 1px 1px 3px rgba(0,0,0,0.5);">{{ item.title }}</h5>
+                    <span class="badge" style="background: var(--gold, #d4af37); color: white;">{{ item.category }}</span>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    {% if not inspirations %}
+    <div class="text-center py-5">
+        <p class="text-muted fs-5">Check back soon! We are curating beautiful wedding inspirations for you.</p>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+/* Pinterest-Style Masonry Layout using CSS Columns */
+.masonry-grid {
+    column-count: 4;
+    column-gap: 1.5rem;
+}
+
+@media (max-width: 1200px) {
+    .masonry-grid { column-count: 3; }
+}
+@media (max-width: 991px) {
+    .masonry-grid { column-count: 2; }
+}
+@media (max-width: 575px) {
+    .masonry-grid { column-count: 1; }
+}
+
+.masonry-item {
+    break-inside: avoid;
+    margin-bottom: 1.5rem;
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    background-color: #f8f9fa; /* minimal skeleton placeholder load */
+}
+
+/* Visibility toggling for simple JS filtering */
+.masonry-item.hidden {
+    display: none;
+}
+
+.inspiration-card {
+    position: relative;
+    width: 100%;
+    cursor: pointer;
+}
+
+.inspiration-card img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 20px;
+    transition: transform 0.6s ease;
+}
+
+.inspiration-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.85), transparent);
+    padding: 3rem 1.5rem 1.5rem;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    border-bottom-left-radius: 20px;
+    border-bottom-right-radius: 20px;
+}
+
+.inspiration-card:hover img {
+    transform: scale(1.08);
+}
+.inspiration-card:hover .inspiration-overlay {
+    opacity: 1;
+}
+
+/* Custom aesthetic for filter buttons */
+.filter-btn {
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+.filter-btn.active {
+    background: #4a3b3c !important; /* Elegant dark shade */
+    color: white !important;
+    border-color: #4a3b3c !important;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+.filter-btn:hover:not(.active) {
+    background: #fdfdfd;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+}
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const buttons = document.querySelectorAll('.filter-btn');
+    const items = document.querySelectorAll('.masonry-item');
+
+    buttons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            // State update
+            buttons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            const filterValue = btn.getAttribute('data-filter');
+
+            // Fast DOM filtering
+            items.forEach(item => {
+                if (filterValue === 'all' || item.getAttribute('data-category') === filterValue) {
+                    item.classList.remove('hidden');
+                } else {
+                    item.classList.add('hidden');
+                }
+            });
+        });
+    });
+});
+</script>
+
+{% include 'shared/footer.html' %}

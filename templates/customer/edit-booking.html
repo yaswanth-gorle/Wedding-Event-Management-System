@@ -1,0 +1,196 @@
+{% include 'shared/navbar.html' %}
+
+<div class="container mt-5 mb-5">
+    <div class="row g-5">
+        <!-- Left Column: Form -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 p-4" style="background: #fafaf8; border: 1px solid #f0eae0 !important;">
+                <h2 class="font-heading fw-bold mb-1 text-dark">Edit Booking #{{ booking.id }}</h2>
+                <p class="text-muted mb-4">Modify your booking details below. Changes in price will be calculated dynamically.</p>
+
+                <form method="POST" action="{{ url_for('main.edit_booking', booking_id=booking.id) }}" id="editBookingForm">
+                    <!-- Date Selection -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold text-dark">Select Date</label>
+                        <input type="date" name="booking_date" id="booking_date" value="{{ booking.booking_date }}"
+                            class="form-control form-control-lg bg-white border shadow-sm" required>
+                    </div>
+
+                    <!-- Hall Selection -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold text-dark">Change Hall / Venue</label>
+                        <select name="hall_id" id="hall_select" class="form-select form-select-lg bg-white border shadow-sm" required>
+                            {% for hall in halls %}
+                            <option value="{{ hall.id }}" data-price="{{ hall.price }}" {% if booking.hall_id == hall.id %}selected{% endif %}>
+                                {{ hall.name }} (₹{{ '{:,.0f}'.format(hall.price) }}/day)
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Catering Selection -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold text-dark">Add / Change Catering (Optional)</label>
+                        <select name="catering_id" id="catering_select" class="form-select form-select-lg bg-white border shadow-sm">
+                            <option value="" data-price="0">None (No Catering)</option>
+                            {% for catering in caterings %}
+                            <option value="{{ catering.id }}" data-price="{{ catering.price }}" {% if booking.catering_id == catering.id %}selected{% endif %}>
+                                {{ catering.name }} (₹{{ '{:,.0f}'.format(catering.price) }}/plate)
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Decoration Selection -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold text-dark">Add / Change Decoration (Optional)</label>
+                        <select name="decoration_id" id="decoration_select" class="form-select form-select-lg bg-white border shadow-sm">
+                            <option value="" data-price="0">None (No Decoration)</option>
+                            {% for decoration in decorations %}
+                            <option value="{{ decoration.id }}" data-price="{{ decoration.price }}" {% if booking.decoration_id == decoration.id %}selected{% endif %}>
+                                {{ decoration.name }} (₹{{ '{:,.0f}'.format(decoration.price) }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Function Details -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold text-dark">Type of Function</label>
+                        <select name="function_type" id="function_type" class="form-select form-select-lg bg-white border shadow-sm" required>
+                            <option value="Wedding" {% if booking.function_type == 'Wedding' %}selected{% endif %}>Wedding</option>
+                            <option value="Reception" {% if booking.function_type == 'Reception' %}selected{% endif %}>Reception</option>
+                            <option value="Engagement" {% if booking.function_type == 'Engagement' %}selected{% endif %}>Engagement</option>
+                            <option value="Sangeet" {% if booking.function_type == 'Sangeet' %}selected{% endif %}>Sangeet</option>
+                            <option value="Haldi / Mehendi" {% if booking.function_type == 'Haldi / Mehendi' %}selected{% endif %}>Haldi / Mehendi</option>
+                            <option value="Birthday Party" {% if booking.function_type == 'Birthday Party' %}selected{% endif %}>Birthday Party</option>
+                            <option value="Corporate Event" {% if booking.function_type == 'Corporate Event' %}selected{% endif %}>Corporate Event</option>
+                            <option value="Other" {% if booking.function_type not in ['Wedding','Reception','Engagement','Sangeet','Haldi / Mehendi','Birthday Party','Corporate Event'] %}selected{% endif %}>Other / Custom</option>
+                        </select>
+                        <input type="text" name="custom_function_type" id="custom_function_type" value="{% if booking.function_type not in ['Wedding','Reception','Engagement','Sangeet','Haldi / Mehendi','Birthday Party','Corporate Event'] %}{{ booking.function_type }}{% endif %}" 
+                            class="form-control bg-white border shadow-sm mt-3 {% if booking.function_type in ['Wedding','Reception','Engagement','Sangeet','Haldi / Mehendi','Birthday Party','Corporate Event'] or not booking.function_type %}d-none{% endif %}" placeholder="Specify other function type">
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold text-dark">Host Names (e.g. Groom & Bride, or Host Name)</label>
+                        <input type="text" name="host_names" id="host_names" value="{{ booking.host_names or '' }}"
+                            class="form-control form-control-lg bg-white border shadow-sm" placeholder="e.g. Rohan & Priya" required>
+                    </div>
+
+                    <div class="d-none">
+                        <button type="submit" id="hiddenSubmitBtn">Submit</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Right Column: Sticky Invoice Summary -->
+        <div class="col-lg-4">
+            <div class="booking-card-sticky p-4 bg-white rounded-4 shadow" style="position: sticky; top: 120px; border: 1px solid #f1f1f1;">
+                <h4 class="font-heading fw-bold mb-4 text-dark">Billing Comparison</h4>
+
+                <div class="d-flex flex-column gap-3 mb-4">
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted">Current Booking Cost</span>
+                        <span class="fw-bold text-dark" id="displayCurrentCost">₹{{ '{:,.0f}'.format(current_total) }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted">New Selections Cost</span>
+                        <span class="fw-bold text-dark" id="displayNewCost">₹0</span>
+                    </div>
+                    <hr class="my-1">
+                    <div id="chargeCalculationBox" class="p-3 rounded-3 text-center" style="background: #fdfaf5;">
+                        <span class="small text-muted d-block" id="calcDiffLabel">Difference</span>
+                        <span class="fs-4 fw-bold text-gold" id="calcDiffVal">₹0</span>
+                        <p class="small mt-2 mb-0 d-none text-success fw-bold" id="refundNotice">
+                            <i class="fas fa-info-circle me-1"></i> Refund will be credited to your account within 2 weeks.
+                        </p>
+                    </div>
+                </div>
+
+                <button type="button" onclick="submitEditForm()" class="btn btn-gold w-100 py-3 rounded-3 fw-bold fs-5 text-white" style="background: var(--gold); border: none;">
+                    Confirm Changes
+                </button>
+                <div class="text-center mt-3">
+                    <a href="{{ url_for('main.booking_details', booking_id=booking.id) }}" class="text-muted small text-decoration-none">Cancel modifications</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const currentTotal = {{ current_total }};
+
+    function calculateBilling() {
+        const hallSelect = document.getElementById('hall_select');
+        const cateringSelect = document.getElementById('catering_select');
+        const decorationSelect = document.getElementById('decoration_select');
+
+        const hallPrice = parseFloat(hallSelect.options[hallSelect.selectedIndex].getAttribute('data-price') || 0);
+        const cateringPrice = parseFloat(cateringSelect.options[cateringSelect.selectedIndex].getAttribute('data-price') || 0);
+        const decorationPrice = parseFloat(decorationSelect.options[decorationSelect.selectedIndex].getAttribute('data-price') || 0);
+
+        // Catering is computed for a default of 200 guests
+        const newTotal = hallPrice + (cateringPrice * 200) + decorationPrice;
+
+        document.getElementById('displayNewCost').innerText = '₹' + newTotal.toLocaleString('en-IN', {maximumFractionDigits: 0});
+
+        const diff = newTotal - currentTotal;
+        const diffLabel = document.getElementById('calcDiffLabel');
+        const diffVal = document.getElementById('calcDiffVal');
+        const refundNotice = document.getElementById('refundNotice');
+        const calcBox = document.getElementById('chargeCalculationBox');
+
+        if (diff > 0) {
+            diffLabel.innerText = 'Additional Payment Due';
+            diffVal.innerText = '₹' + diff.toLocaleString('en-IN', {maximumFractionDigits: 0});
+            diffVal.className = 'fs-4 fw-bold text-danger';
+            refundNotice.classList.add('d-none');
+            calcBox.style.background = '#fff5f5';
+        } else if (diff < 0) {
+            diffLabel.innerText = 'Refund Amount';
+            diffVal.innerText = '₹' + Math.abs(diff).toLocaleString('en-IN', {maximumFractionDigits: 0});
+            diffVal.className = 'fs-4 fw-bold text-success';
+            refundNotice.classList.remove('d-none');
+            calcBox.style.background = '#f5fff5';
+        } else {
+            diffLabel.innerText = 'Cost Difference';
+            diffVal.innerText = '₹0';
+            diffVal.className = 'fs-4 fw-bold text-gold';
+            refundNotice.classList.add('d-none');
+            calcBox.style.background = '#fdfaf5';
+        }
+    }
+
+    // Toggle custom function input box
+    const funcSelect = document.getElementById('function_type');
+    const customFuncInput = document.getElementById('custom_function_type');
+    funcSelect.addEventListener('change', function () {
+        if (this.value === 'Other') {
+            customFuncInput.classList.remove('d-none');
+            customFuncInput.required = true;
+        } else {
+            customFuncInput.classList.add('d-none');
+            customFuncInput.required = false;
+        }
+    });
+
+    // Form submit proxy
+    function submitEditForm() {
+        const form = document.getElementById('editBookingForm');
+        if (form.reportValidity()) {
+            document.getElementById('hiddenSubmitBtn').click();
+        }
+    }
+
+    // Event listeners
+    document.getElementById('hall_select').addEventListener('change', calculateBilling);
+    document.getElementById('catering_select').addEventListener('change', calculateBilling);
+    document.getElementById('decoration_select').addEventListener('change', calculateBilling);
+
+    // Initial calculation on page load
+    document.addEventListener('DOMContentLoaded', calculateBilling);
+</script>
+
+{% include 'shared/footer.html' %}

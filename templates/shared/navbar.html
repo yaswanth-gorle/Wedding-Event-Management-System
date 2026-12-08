@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Wedding - Book Venues & Decor</title>
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap"
+    rel="stylesheet">
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/smartwedding.css') }}">
+</head>
+
+<body>
+
+  <header class="main-header sticky-top">
+    <!-- Upper Header: Utility & Location -->
+    <div class="top-utility-bar">
+      <div class="container-fluid d-flex justify-content-between align-items-center">
+        <div class="header-slogan d-none d-md-block">
+          India's Favourite Wedding Planning Platform
+        </div>
+        <div class="header-utilities d-flex align-items-center gap-4">
+          <div class="top-location-selector dropdown">
+            <a class="city-select-box dropdown-toggle" href="#" id="topLocationDropdown" role="button"
+              data-bs-toggle="dropdown" aria-expanded="false" onclick="loadStates()">
+              <span id="selectedCity">All Cities</span>
+              <i class="fas fa-chevron-down ms-1"></i>
+            </a>
+            <div class="dropdown-menu border-0 shadow-lg p-3" aria-labelledby="topLocationDropdown"
+              style="min-width: 250px;">
+              <input type="text" id="stateSearch" class="form-control mb-2" placeholder="Search State..."
+                onkeyup="filterStates()">
+              <div id="stateList" style="max-height: 200px; overflow-y: auto;">
+                <div class="text-center text-muted small"><i class="fas fa-spinner fa-spin"></i> Loading...</div>
+              </div>
+            </div>
+          </div>
+          <a href="{{ url_for('main.contact') }}" class="utility-link">
+            <i class="fas fa-headset me-1"></i> Support
+          </a>
+          <a href="{{ url_for('main.about') }}" class="utility-link">
+            <i class="fas fa-info-circle me-1"></i> About
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lower Header: Main Navigation -->
+    <nav class="navbar navbar-expand-lg">
+      <div class="container-fluid">
+        <a class="navbar-brand brand-logo" href="{{ url_for('main.index') }}">
+          <div class="heart-icon"><i class="fas fa-heart"></i></div>
+          <span class="brand-text">Smart Wedding</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse justify-content-center" id="navbarNav">
+          <ul class="navbar-nav">
+            <li class="nav-item">
+              <a class="nav-link {% if request.endpoint == 'index' %}active{% endif %}"
+                href="{{ url_for('main.index') }}">Home</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {% if request.endpoint == 'view_halls' %}active{% endif %}"
+                href="{{ url_for('main.view_halls') }}">Function Halls</a>
+            </li>
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle {% if request.endpoint in ['main.generic_catering', 'main.generic_decoration', 'main.view_vendors'] %}active{% endif %}"
+                href="#" id="vendorsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                Vendors
+              </a>
+              <ul class="dropdown-menu border-0 shadow-sm" aria-labelledby="vendorsDropdown">
+                <li>
+                  <a class="dropdown-item" href="{{ url_for('main.generic_catering') }}"><i class="fas fa-utensils me-2"
+                      style="color: var(--gold);"></i> Catering</a>
+                </li>
+                <li>
+                  <a class="dropdown-item" href="{{ url_for('main.generic_decoration') }}"><i class="fas fa-gift me-2"
+                      style="color: var(--gold);"></i> Decoration</a>
+                </li>
+                <li>
+                  <hr class="dropdown-divider">
+                </li>
+                <li>
+                  <a class="dropdown-item" href="{{ url_for('main.view_vendors') }}"><i class="fas fa-store me-2"
+                      style="color: var(--gold);"></i> Marketplace</a>
+                </li>
+              </ul>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {% if request.endpoint == 'venue_recommendations' %}active{% endif %}"
+                href="{{ url_for('main.venue_recommendations') }}">AI Recommendations</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {% if request.endpoint == 'my_bookings' %}active{% endif %}"
+                href="{{ url_for('main.my_bookings') }}">My Bookings</a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="d-flex align-items-center gap-3">
+          {% if current_user.is_authenticated %}
+          <a href="{{ url_for('main.view_notifications') }}" class="position-relative text-dark text-decoration-none"
+            style="font-size: 1.2rem; margin-right: 15px;">
+            <i class="far fa-bell"></i>
+            {% if unread_notifications_count > 0 %}
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+              style="font-size: 0.6rem;">
+              {{ unread_notifications_count }}
+            </span>
+            {% endif %}
+          </a>
+          <a href="{{ url_for('main.customer_dashboard') if current_user.role == 'customer' else url_for('admin.dashboard') if current_user.role == 'admin' else url_for('main.vendor_dashboard') if current_user.role == 'vendor' else url_for('owner.dashboard') }}"
+            class="btn btn-sign-in">
+            <i class="far fa-user me-2"></i> {{ current_user.name.split()[0] }}
+          </a>
+          <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-danger btn-sm" title="Logout"><i
+              class="fas fa-sign-out-alt"></i></a>
+          {% else %}
+          <a href="{{ url_for('auth.login') }}" class="btn btn-sign-in"><i class="far fa-user me-2"></i> Log In</a>
+          <a href="{{ url_for('main.view_halls') }}" class="btn btn-book-now d-none d-lg-block">Book Now</a>
+          {% endif %}
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Global Flash Messages Wrapper -->
+  <div class="container mt-3">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+      {{ message }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+  </div>
+
+  <script>
+    let allStates = [];
+    let currentDistricts = [];
+    let statesLoaded = false;
+    let currentView = 'states'; // 'states' or 'districts'
+    let selectedStateName = '';
+
+    function loadStates() {
+      if (statesLoaded && currentView === 'states') return;
+      
+      if (!statesLoaded) {
+        fetch('{{ url_for("main.api_states") }}')
+          .then(response => response.json())
+          .then(data => {
+            allStates = data;
+            statesLoaded = true;
+            showStates();
+          })
+          .catch(err => {
+            console.error("Failed to load states", err);
+            document.getElementById('stateList').innerHTML = '<div class="text-danger small">Failed to load states.</div>';
+          });
+      } else {
+        showStates();
+      }
+    }
+
+    function showStates() {
+      currentView = 'states';
+      renderList(allStates);
+      document.getElementById('stateSearch').placeholder = "Search State...";
+    }
+
+    function loadDistricts(event, stateId, stateName) {
+      if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      window.location.href = `{{ url_for('main.view_halls') }}?state_id=${stateId}&state_name=${stateName}`;
+    }
+
+    function renderList(items, isDistricts = false) {
+      const stateList = document.getElementById('stateList');
+      if (items.length === 0 && !isDistricts) {
+        stateList.innerHTML = '<div class="text-muted small text-center">No states found.</div>';
+        return;
+      }
+
+      let html = '';
+      
+      if (isDistricts && items.length > 0) {
+        html += `<a class="dropdown-item fw-bold text-primary" href="javascript:void(0)" onclick="event.stopPropagation(); showStates()"><i class="fas fa-arrow-left me-2"></i> Back to States</a>`;
+        html += `<a class="dropdown-item fw-bold" href="/halls?location=${selectedStateName}">All in ${selectedStateName}</a>`;
+        html += '<hr class="dropdown-divider">';
+      } else if (isDistricts && items.length === 0) {
+        html += `<a class="dropdown-item fw-bold text-primary" href="javascript:void(0)" onclick="event.stopPropagation(); showStates()"><i class="fas fa-arrow-left me-2"></i> Back to States</a>`;
+        html += '<hr class="dropdown-divider">';
+        html += '<div class="text-muted small text-center p-2">No districts found for this state.</div>';
+      } else {
+        html += '<a class="dropdown-item fw-bold" href="/halls">All Cities (India)</a>';
+        html += '<hr class="dropdown-divider">';
+      }
+
+      items.forEach(item => {
+        if (isDistricts) {
+          html += `<a class="dropdown-item" href="/halls?location=${item.name}">${item.name}</a>`;
+        } else {
+          // Escape single quotes for state names
+          const safeName = item.name.replace(/'/g, "\\'");
+          html += `<a class="dropdown-item d-flex justify-content-between align-items-center" href="javascript:void(0)" onclick="loadDistricts(event, ${item.id}, '${safeName}')">
+                    ${item.name} <i class="fas fa-chevron-right" style="font-size: 0.7rem; color: #ccc;"></i>
+                  </a>`;
+        }
+      });
+      stateList.innerHTML = html;
+    }
+
+    function filterStates() {
+      const searchTerm = document.getElementById('stateSearch').value.toLowerCase();
+      const items = currentView === 'states' ? allStates : currentDistricts;
+      const filtered = items.filter(s => s.name.toLowerCase().includes(searchTerm));
+      renderList(filtered, currentView === 'districts');
+    }
+
+    // Stop dropdown from closing when clicking inside search input or back button
+    document.getElementById('stateSearch')?.addEventListener('click', function (e) {
+      e.stopPropagation();
+    });
+  </script>
+</body>
+
+</html>

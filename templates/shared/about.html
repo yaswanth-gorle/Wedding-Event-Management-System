@@ -1,0 +1,291 @@
+{% include 'shared/navbar.html' %}
+
+<style>
+  .about-hero {
+    background: linear-gradient(135deg, #111 0%, #222 100%);
+    border-radius: 20px;
+    padding: 60px 40px;
+    margin-bottom: 50px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    border: 1px solid rgba(212, 175, 55, 0.15);
+    position: relative;
+    overflow: hidden;
+  }
+  .about-hero::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -20%;
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, rgba(212, 175, 55, 0.15) 0%, transparent 70%);
+    filter: blur(40px);
+    pointer-events: none;
+  }
+  .about-card {
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    height: 100%;
+  }
+  .about-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 30px rgba(212, 175, 55, 0.15);
+  }
+  .icon-wrapper {
+    width: 60px;
+    height: 60px;
+    background: var(--gold-light);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--gold);
+    font-size: 1.5rem;
+    margin-bottom: 20px;
+  }
+  .stat-badge {
+    background: rgba(212, 175, 55, 0.05);
+    border: 1px dashed var(--gold);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    transition: background 0.3s ease;
+  }
+  .stat-badge:hover {
+    background: rgba(212, 175, 55, 0.1);
+  }
+  .stat-number {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--gold);
+    line-height: 1;
+    margin-bottom: 5px;
+    font-family: 'Playfair Display', serif;
+  }
+  .btn-outline-gold {
+    border: 2px solid var(--gold);
+    color: var(--gold);
+    background: transparent;
+    transition: all 0.3s ease;
+  }
+  .btn-outline-gold:hover {
+    background: var(--gold);
+    color: #fff !important;
+  }
+  .animate-heart {
+    animation: pulse-heart 2.5s infinite;
+  }
+  @keyframes pulse-heart {
+    0% { transform: scale(1); opacity: 0.2; }
+    50% { transform: scale(1.1); opacity: 0.35; }
+    100% { transform: scale(1); opacity: 0.2; }
+  }
+  .testimonial-card {
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+    transition: all 0.3s ease;
+    height: 100%;
+  }
+  .testimonial-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(212, 175, 55, 0.12);
+    border-color: rgba(212, 175, 55, 0.25);
+  }
+</style>
+
+<div class="container py-5 mt-4">
+  <!-- Hero Section -->
+  <div class="about-hero text-center text-md-start">
+    <div class="row align-items-center">
+      <div class="col-md-8">
+        <span class="text-uppercase tracking-wider fw-bold text-gold mb-2 d-inline-block" style="font-size: 0.85rem; letter-spacing: 2px;">Welcome to Smart Wedding</span>
+        <h1 class="font-heading text-white display-4 mb-3" style="font-family: 'Playfair Display', serif;">Crafting Unforgettable Moments</h1>
+        <p class="lead text-white-50 mb-4" style="font-size: 1.15rem;">
+          Smart Wedding is India's premier planning platform, blending luxury coordination with cutting-edge convenience. We connect you to verified venues, bespoke catering, and elite vendors to bring your dream celebration to life.
+        </p>
+        <div>
+          <a href="{{ url_for('main.view_halls') }}" class="btn btn-gold text-white px-4 py-2.5 rounded-pill me-3 shadow">Explore Halls</a>
+          <a href="{{ url_for('main.contact') }}" class="btn btn-outline-light px-4 py-2.5 rounded-pill">Contact Support</a>
+        </div>
+      </div>
+      <div class="col-md-4 d-none d-md-block text-center">
+        <i class="fas fa-heart text-gold fa-8x animate-heart"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mission & Vision Section -->
+  <div class="row mb-5 g-4">
+    <div class="col-md-6">
+      <div class="p-4 rounded-4" style="background: rgba(212, 175, 55, 0.05); border: 1px solid rgba(212, 175, 55, 0.1); height: 100%;">
+        <h3 class="font-heading text-gold mb-3" style="font-family: 'Playfair Display', serif;"><i class="fas fa-eye me-2"></i>Our Vision</h3>
+        <p class="text-muted mb-0">
+          To become the ultimate gold standard in wedding management, where elegance meets technology. We envision a stress-free planning ecosystem that empowers hosts, supports local vendors, and creates memories that last a lifetime.
+        </p>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="p-4 rounded-4" style="background: rgba(0, 0, 0, 0.02); border: 1px solid rgba(0, 0, 0, 0.05); height: 100%;">
+        <h3 class="font-heading text-dark mb-3" style="font-family: 'Playfair Display', serif;"><i class="fas fa-bullseye me-2"></i>Our Mission</h3>
+        <p class="text-muted mb-0">
+          We are committed to delivering transparency, variety, and absolute quality. By providing real-time scheduling calendars, interactive customizable menus, dynamic cost tracking, and verified merchant listings, we remove standard wedding friction.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Core Features Section -->
+  <div class="text-center mb-5">
+    <h2 class="font-heading text-dark mb-2" style="font-family: 'Playfair Display', serif;">Why Choose Smart Wedding</h2>
+    <p class="text-muted mx-auto" style="max-width: 600px;">Every tool we build is designed to put power back into your hands, ensuring your special day is executed with perfection.</p>
+  </div>
+
+  <div class="row mb-5 g-4">
+    <!-- Feature 1 -->
+    <div class="col-md-4">
+      <div class="about-card p-4">
+        <div class="icon-wrapper">
+          <i class="fas fa-hotel"></i>
+        </div>
+        <h4 class="font-heading mb-2">Exquisite Venues</h4>
+        <p class="text-muted small mb-0">
+          Filter and select from hundreds of prime venues. See live bookings, verify seating capacities, and reserve your date in real time.
+        </p>
+      </div>
+    </div>
+    <!-- Feature 2 -->
+    <div class="col-md-4">
+      <div class="about-card p-4">
+        <div class="icon-wrapper">
+          <i class="fas fa-utensils"></i>
+        </div>
+        <h4 class="font-heading mb-2">Custom Catering</h4>
+        <p class="text-muted small mb-0">
+          Design your own plate menu! Hand-pick appetizers, main courses, and desserts with live pricing estimates and automatic dietary checks.
+        </p>
+      </div>
+    </div>
+    <!-- Feature 3 -->
+    <div class="col-md-4">
+      <div class="about-card p-4">
+        <div class="icon-wrapper">
+          <i class="fas fa-calendar-check"></i>
+        </div>
+        <h4 class="font-heading mb-2">Flexible Adjustments</h4>
+        <p class="text-muted small mb-0">
+          Need to change something? Edit your bookings anytime. Pay only the difference for upgrades, or get automatic 2-week refunds on downgrades.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats Grid -->
+  <div class="row g-4 mb-5">
+    <div class="col-6 col-md-3">
+      <div class="stat-badge">
+        <div class="stat-number">500+</div>
+        <div class="text-uppercase text-muted small fw-bold" style="font-size: 0.75rem; letter-spacing: 1px;">Weddings Hosted</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-badge">
+        <div class="stat-number">120+</div>
+        <div class="text-uppercase text-muted small fw-bold" style="font-size: 0.75rem; letter-spacing: 1px;">Verified Halls</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-badge">
+        <div class="stat-number">150+</div>
+        <div class="text-uppercase text-muted small fw-bold" style="font-size: 0.75rem; letter-spacing: 1px;">Cuisine Options</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-badge">
+        <div class="stat-number">4.9★</div>
+        <div class="text-uppercase text-muted small fw-bold" style="font-size: 0.75rem; letter-spacing: 1px;">Customer Rating</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Testimonials Section -->
+  <div class="text-center mb-5 mt-5">
+    <h2 class="font-heading text-dark mb-2" style="font-family: 'Playfair Display', serif;">Reviews From Our Couples</h2>
+    <p class="text-muted mx-auto" style="max-width: 600px;">Read verified feedback from couples who built their dream wedding experiences using our services.</p>
+  </div>
+
+  <div class="row mb-5 g-4">
+    <!-- Testimonial 1 -->
+    <div class="col-md-4">
+      <div class="testimonial-card p-4">
+        <div class="text-warning mb-3" style="font-size: 0.95rem;">
+          <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+        </div>
+        <p class="text-muted mb-4 small" style="font-style: italic; min-height: 80px;">
+          "Reserving the Grand Royal Hall through the live availability calendar was seamless. We saved so much time coordinating slots and got instant booking confirmation!"
+        </p>
+        <div class="d-flex align-items-center">
+          <div class="rounded-circle bg-gold text-white d-flex align-items-center justify-content-center fw-bold me-3" style="width: 40px; height: 40px; font-size: 0.95rem;">
+            P
+          </div>
+          <div>
+            <h6 class="mb-0 fw-bold small">Priya &amp; Rahul</h6>
+            <small class="text-muted text-uppercase tracking-wider" style="font-size: 0.65rem;">Venue Booking Experience</small>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Testimonial 2 -->
+    <div class="col-md-4">
+      <div class="testimonial-card p-4">
+        <div class="text-warning mb-3" style="font-size: 0.95rem;">
+          <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+        </div>
+        <p class="text-muted mb-4 small" style="font-style: italic; min-height: 80px;">
+          "The bespoke catering customizer is a game changer! Being able to hand-select dishes, toggle veg choices, and see the exact price-per-plate in real-time was super convenient."
+        </p>
+        <div class="d-flex align-items-center">
+          <div class="rounded-circle bg-gold text-white d-flex align-items-center justify-content-center fw-bold me-3" style="width: 40px; height: 40px; font-size: 0.95rem;">
+            V
+          </div>
+          <div>
+            <h6 class="mb-0 fw-bold small">Vikram Malhotra</h6>
+            <small class="text-muted text-uppercase tracking-wider" style="font-size: 0.65rem;">Custom Catering Service</small>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Testimonial 3 -->
+    <div class="col-md-4">
+      <div class="testimonial-card p-4">
+        <div class="text-warning mb-3" style="font-size: 0.95rem;">
+          <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+        </div>
+        <p class="text-muted mb-4 small" style="font-style: italic; min-height: 80px;">
+          "We needed to upgrade our package and add a decorator. The booking modification recalculator made it clear, paid the exact difference, and saved us from endless phone calls!"
+        </p>
+        <div class="d-flex align-items-center">
+          <div class="rounded-circle bg-gold text-white d-flex align-items-center justify-content-center fw-bold me-3" style="width: 40px; height: 40px; font-size: 0.95rem;">
+            S
+          </div>
+          <div>
+            <h6 class="mb-0 fw-bold small">Sneha K.</h6>
+            <small class="text-muted text-uppercase tracking-wider" style="font-size: 0.65rem;">Flexible Adjustments Flow</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer CTA -->
+  <div class="text-center pt-4">
+    <p class="text-muted mb-3">Ready to begin your journey?</p>
+    <a href="{{ url_for('main.index') }}" class="btn btn-outline-gold px-4 py-2 rounded-pill"><i class="fas fa-arrow-left me-2"></i>Back to Home</a>
+  </div>
+</div>
+
+{% include 'shared/footer.html' %}

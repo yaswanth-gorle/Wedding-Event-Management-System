@@ -1,0 +1,1479 @@
+{% include 'shared/navbar.html' %}
+
+<!-- Customizer Hero -->
+<div class="customizer-hero position-relative py-5 mb-5" style="height: 250px; overflow: hidden;
+        background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://images.unsplash.com/photo-1555244162-803834f70033');
+        background-size: cover; background-position: center;">
+    <div class="position-absolute top-50 start-50 translate-middle text-center text-white w-100">
+        <h1 class="display-5 font-heading fw-bold mb-2" style="text-shadow: 2px 2px 10px rgba(0,0,0,0.9);">Menu Customizer</h1>
+        <p class="lead fw-light mb-0" style="text-shadow: 1px 1px 5px rgba(0,0,0,0.9);">Design a bespoke culinary experience for your guests</p>
+    </div>
+</div>
+
+<div class="container mb-5 pb-5">
+    <!-- Back Button -->
+    <div class="mb-4">
+        <a href="{{ url_for('main.generic_catering', hall_id=hall_id) }}" class="btn btn-outline-secondary rounded-pill px-4 shadow-sm">
+            <i class="fas fa-arrow-left me-2"></i> Back to Catering Packages
+        </a>
+    </div>
+
+    <div class="row g-5">
+        <!-- Left Column: Menu Items & Search -->
+        <div class="col-lg-8">
+            <!-- Search & Filter Bar -->
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4" style="background: #fafaf8; border: 1px solid #f0eae0 !important;">
+                <div class="row g-3 align-items-center">
+                    <!-- Search Input -->
+                    <div class="col-md-7">
+                        <div class="input-group rounded-pill overflow-hidden bg-white shadow-sm" style="border: 1px solid #ddd;">
+                            <span class="input-group-text border-0 bg-white ps-3"><i class="fas fa-search text-muted"></i></span>
+                            <input type="text" id="menuSearch" class="form-control border-0 py-2 shadow-none text-dark" placeholder="Search delicious dishes..." onkeyup="filterMenuItems()">
+                        </div>
+                    </div>
+                    <!-- Veg/Non-Veg Toggle -->
+                    <div class="col-md-5">
+                        <div class="d-flex bg-white rounded-pill p-1 shadow-sm" style="border: 1px solid #ddd;">
+                            <button type="button" id="toggleVeg" onclick="switchMenuTab('veg')" class="btn btn-sm w-50 rounded-pill fw-bold text-success active-pill">
+                                <i class="fas fa-leaf me-1"></i> Vegetarian
+                            </button>
+                            <button type="button" id="toggleNonVeg" onclick="switchMenuTab('non-veg')" class="btn btn-sm w-50 rounded-pill fw-bold text-muted">
+                                <i class="fas fa-drumstick-bite me-1"></i> Non-Veg
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Categories & Grid of Items -->
+            <div class="d-flex flex-column gap-5">
+                <!-- Starters Category -->
+                <div class="menu-category-section" id="category_starters">
+                    <h4 class="font-heading fw-bold mb-3 pb-2 border-bottom text-dark d-flex align-items-center">
+                        <i class="fas fa-utensils text-gold me-2"></i> Starters
+                    </h4>
+                    <div class="row g-3">
+                        <!-- Veg Starters -->
+                        <div class="col-md-6 menu-item-card" data-name="paneer tikka" data-type="veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Paneer Tikka" data-price="100" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Paneer Tikka</h6>
+                                            <span class="badge bg-success-light text-success rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹100</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="veg spring rolls" data-type="veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Veg Spring Rolls" data-price="80" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Veg Spring Rolls</h6>
+                                            <span class="badge bg-success-light text-success rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹80</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="hara bhara kabab" data-type="veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Hara Bhara Kabab" data-price="90" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Hara Bhara Kabab</h6>
+                                            <span class="badge bg-success-light text-success rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹90</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="crispy corn" data-type="veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Crispy Corn" data-price="70" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Crispy Corn</h6>
+                                            <span class="badge bg-success-light text-success rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹70</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="gobi manchurian" data-type="veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Gobi Manchurian" data-price="80" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Gobi Manchurian</h6>
+                                            <span class="badge bg-success-light text-success rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹80</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="chilli paneer" data-type="veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Chilli Paneer" data-price="110" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Chilli Paneer</h6>
+                                            <span class="badge bg-success-light text-success rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹110</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <!-- Non-Veg Starters -->
+                        <div class="col-md-6 menu-item-card" data-name="chicken tikka" data-type="non-veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Chicken Tikka" data-price="150" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Chicken Tikka</h6>
+                                            <span class="badge bg-danger-light text-danger rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">NON-VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹150</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="mutton seekh kabab" data-type="non-veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Mutton Seekh Kabab" data-price="200" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Mutton Seekh Kabab</h6>
+                                            <span class="badge bg-danger-light text-danger rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">NON-VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹200</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="fish amritsari" data-type="non-veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Fish Amritsari" data-price="180" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Fish Amritsari</h6>
+                                            <span class="badge bg-danger-light text-danger rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">NON-VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹180</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="chicken 65" data-type="non-veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Chicken 65" data-price="140" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Chicken 65</h6>
+                                            <span class="badge bg-danger-light text-danger rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">NON-VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹140</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="fish koliwada" data-type="non-veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Fish Koliwada" data-price="170" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Fish Koliwada</h6>
+                                            <span class="badge bg-danger-light text-danger rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">NON-VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹170</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="veg manchurian" data-type="veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Veg Manchurian" data-price="85" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Veg Manchurian</h6>
+                                            <span class="badge bg-success-light text-success rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹85</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="chicken malai tikka" data-type="non-veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Chicken Malai Tikka" data-price="160" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Chicken Malai Tikka</h6>
+                                            <span class="badge bg-danger-light text-danger rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">NON-VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹160</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="paneer 65" data-type="veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Paneer 65" data-price="110" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Paneer 65</h6>
+                                            <span class="badge bg-success-light text-success rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹110</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="mushroom duplex" data-type="veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Mushroom Duplex" data-price="100" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Mushroom Duplex</h6>
+                                            <span class="badge bg-success-light text-success rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹100</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="veg galouti kebab" data-type="veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Veg Galouti Kebab" data-price="95" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Veg Galouti Kebab</h6>
+                                            <span class="badge bg-success-light text-success rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹95</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="dahi ke kabab" data-type="veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Dahi Ke Kabab" data-price="95" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Dahi Ke Kabab</h6>
+                                            <span class="badge bg-success-light text-success rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹95</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="sesame honey chilli potato" data-type="veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Sesame Honey Chilli Potato" data-price="85" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Sesame Honey Chilli Potato</h6>
+                                            <span class="badge bg-success-light text-success rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹85</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="chilli chicken" data-type="non-veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Chilli Chicken" data-price="145" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Chilli Chicken</h6>
+                                            <span class="badge bg-danger-light text-danger rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">NON-VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹145</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="mutton boti kabab" data-type="non-veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Mutton Boti Kabab" data-price="210" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Mutton Boti Kabab</h6>
+                                            <span class="badge bg-danger-light text-danger rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">NON-VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹210</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="prawns pepper fry" data-type="non-veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Prawns Pepper Fry" data-price="220" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Prawns Pepper Fry</h6>
+                                            <span class="badge bg-danger-light text-danger rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">NON-VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹220</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="chicken wings" data-type="non-veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Chicken Wings" data-price="135" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Chicken Wings</h6>
+                                            <span class="badge bg-danger-light text-danger rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">NON-VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹135</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Course Category -->
+                <div class="menu-category-section" id="category_main_course">
+                    <h4 class="font-heading fw-bold mb-3 pb-2 border-bottom text-dark d-flex align-items-center">
+                        <i class="fas fa-drumstick-bite text-gold me-2"></i> Main Course
+                    </h4>
+                    <div class="row g-3">
+                        <!-- Veg Main Course -->
+                        <div class="col-md-6 menu-item-card" data-name="paneer butter masala" data-type="veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Paneer Butter Masala" data-price="150" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Paneer Butter Masala</h6>
+                                            <span class="badge bg-success-light text-success rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹150</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="dal makhani" data-type="veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Dal Makhani" data-price="120" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Dal Makhani</h6>
+                                            <span class="badge bg-success-light text-success rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹120</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="veg kolhapuri" data-type="veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Veg Kolhapuri" data-price="130" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Veg Kolhapuri</h6>
+                                            <span class="badge bg-success-light text-success rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹130</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="assorted indian breads" data-type="veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Assorted Indian Breads" data-price="50" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Assorted Indian Breads</h6>
+                                            <span class="badge bg-success-light text-success rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹50</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="jeera rice dal fry" data-type="veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Jeera Rice & Dal Fry" data-price="90" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Jeera Rice & Dal Fry</h6>
+                                            <span class="badge bg-success-light text-success rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹90</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <!-- Non-Veg Main Course -->
+                        <div class="col-md-6 menu-item-card" data-name="butter chicken" data-type="non-veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Butter Chicken" data-price="200" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Butter Chicken</h6>
+                                            <span class="badge bg-danger-light text-danger rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">NON-VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹200</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="chicken biryani" data-type="non-veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Chicken Biryani" data-price="180" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Chicken Biryani</h6>
+                                            <span class="badge bg-danger-light text-danger rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">NON-VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹180</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="mutton rogan josh" data-type="non-veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Mutton Rogan Josh" data-price="220" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Mutton Rogan Josh</h6>
+                                            <span class="badge bg-danger-light text-danger rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">NON-VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹220</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="fish curry" data-type="non-veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Fish Curry" data-price="190" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Fish Curry</h6>
+                                            <span class="badge bg-danger-light text-danger rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">NON-VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹190</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="kadai paneer" data-type="veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Kadai Paneer" data-price="140" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Kadai Paneer</h6>
+                                            <span class="badge bg-success-light text-success rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹140</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="mutton biryani" data-type="non-veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Mutton Biryani" data-price="240" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Mutton Biryani</h6>
+                                            <span class="badge bg-danger-light text-danger rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">NON-VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹240</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="chicken tikka masala" data-type="non-veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Chicken Tikka Masala" data-price="190" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Chicken Tikka Masala</h6>
+                                            <span class="badge bg-danger-light text-danger rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">NON-VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹190</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="veg fried rice" data-type="veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Veg Fried Rice" data-price="100" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Veg Fried Rice</h6>
+                                            <span class="badge bg-success-light text-success rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹100</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="malai kofta" data-type="veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Malai Kofta" data-price="160" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Malai Kofta</h6>
+                                            <span class="badge bg-success-light text-success rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹160</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="mushroom masala" data-type="veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Mushroom Masala" data-price="145" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Mushroom Masala</h6>
+                                            <span class="badge bg-success-light text-success rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹145</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="veg diwani handi" data-type="veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Veg Diwani Handi" data-price="135" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Veg Diwani Handi</h6>
+                                            <span class="badge bg-success-light text-success rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹135</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="kashmiri dum aloo" data-type="veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Kashmiri Dum Aloo" data-price="130" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Kashmiri Dum Aloo</h6>
+                                            <span class="badge bg-success-light text-success rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹130</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="veg pulao" data-type="veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Veg Pulao" data-price="95" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Veg Pulao</h6>
+                                            <span class="badge bg-success-light text-success rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹95</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="goan fish curry" data-type="non-veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Goan Fish Curry" data-price="205" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Goan Fish Curry</h6>
+                                            <span class="badge bg-danger-light text-danger rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">NON-VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹205</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="mutton korma" data-type="non-veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Mutton Korma" data-price="230" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Mutton Korma</h6>
+                                            <span class="badge bg-danger-light text-danger rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">NON-VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹230</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="chicken kadhai" data-type="non-veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Chicken Kadhai" data-price="185" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Chicken Kadhai</h6>
+                                            <span class="badge bg-danger-light text-danger rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">NON-VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹185</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="egg curry" data-type="non-veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Egg Curry" data-price="120" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Egg Curry</h6>
+                                            <span class="badge bg-danger-light text-danger rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">NON-VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹120</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="prawns biryani" data-type="non-veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Prawns Biryani" data-price="230" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Prawns Biryani</h6>
+                                            <span class="badge bg-danger-light text-danger rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">NON-VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹230</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Desserts Category -->
+                <div class="menu-category-section" id="category_desserts">
+                    <h4 class="font-heading fw-bold mb-3 pb-2 border-bottom text-dark d-flex align-items-center">
+                        <i class="fas fa-ice-cream text-gold me-2"></i> Desserts
+                    </h4>
+                    <div class="row g-3">
+                        <div class="col-md-6 menu-item-card" data-name="gulab jamun" data-type="veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Gulab Jamun (2 pcs)" data-price="60" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Gulab Jamun (2 pcs)</h6>
+                                            <span class="badge bg-success-light text-success rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹60</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="rasmalai" data-type="veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Rasmalai (2 pcs)" data-price="80" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Rasmalai (2 pcs)</h6>
+                                            <span class="badge bg-success-light text-success rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹80</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="brownie with ice cream" data-type="veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Brownie with Ice Cream" data-price="100" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Brownie &amp; Ice Cream</h6>
+                                            <span class="badge bg-success-light text-success rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹100</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="shahi tukda" data-type="veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Shahi Tukda" data-price="70" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Shahi Tukda</h6>
+                                            <span class="badge bg-success-light text-success rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹70</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="moong dal halwa" data-type="veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Moong Dal Halwa" data-price="80" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Moong Dal Halwa</h6>
+                                            <span class="badge bg-success-light text-success rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹80</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="ice cream vanilla chocolate" data-type="veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Ice Cream (Vanilla/Chocolate)" data-price="40" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Ice Cream (Vanilla/Chocolate)</h6>
+                                            <span class="badge bg-success-light text-success rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹40</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="kheer" data-type="veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Kheer" data-price="50" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Kheer</h6>
+                                            <span class="badge bg-success-light text-success rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹50</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="jalebi with rabri" data-type="veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Jalebi with Rabri" data-price="80" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Jalebi with Rabri</h6>
+                                            <span class="badge bg-success-light text-success rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹80</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="fruit salad with ice cream" data-type="veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Fruit Salad with Ice Cream" data-price="70" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Fruit Salad with Ice Cream</h6>
+                                            <span class="badge bg-success-light text-success rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹70</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="gajar ka halwa" data-type="veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Gajar Ka Halwa" data-price="75" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Gajar Ka Halwa</h6>
+                                            <span class="badge bg-success-light text-success rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹75</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="kulfi falooda" data-type="veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Kulfi Falooda" data-price="85" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Kulfi Falooda</h6>
+                                            <span class="badge bg-success-light text-success rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹85</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="chocolate lava cake" data-type="veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Chocolate Lava Cake" data-price="110" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Chocolate Lava Cake</h6>
+                                            <span class="badge bg-success-light text-success rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹110</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="shrikhand" data-type="veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Shrikhand" data-price="65" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Shrikhand</h6>
+                                            <span class="badge bg-success-light text-success rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹65</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="malpua with rabri" data-type="veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Malpua with Rabri" data-price="85" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Malpua with Rabri</h6>
+                                            <span class="badge bg-success-light text-success rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹85</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Drinks Category -->
+                <div class="menu-category-section" id="category_drinks">
+                    <h4 class="font-heading fw-bold mb-3 pb-2 border-bottom text-dark d-flex align-items-center">
+                        <i class="fas fa-glass-martini-alt text-gold me-2"></i> Drinks
+                    </h4>
+                    <div class="row g-3">
+                        <div class="col-md-6 menu-item-card" data-name="virgin mojito" data-type="veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Virgin Mojito" data-price="60" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Virgin Mojito</h6>
+                                            <span class="badge bg-success-light text-success rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹60</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="fresh lime soda" data-type="veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Fresh Lime Soda" data-price="40" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Fresh Lime Soda</h6>
+                                            <span class="badge bg-success-light text-success rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹40</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="soft drinks water" data-type="veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Soft Drinks / Water" data-price="30" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Soft Drinks / Water</h6>
+                                            <span class="badge bg-success-light text-success rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹30</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="mango lassi" data-type="veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Mango Lassi" data-price="50" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Mango Lassi</h6>
+                                            <span class="badge bg-success-light text-success rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹50</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="masala chai coffee" data-type="veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Masala Chai / Coffee" data-price="25" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Masala Chai / Coffee</h6>
+                                            <span class="badge bg-success-light text-success rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹25</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="fruit punch mocktail" data-type="veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Fruit Punch Mocktail" data-price="70" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Fruit Punch Mocktail</h6>
+                                            <span class="badge bg-success-light text-success rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹70</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="sweet lassi" data-type="veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Sweet Lassi" data-price="40" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Sweet Lassi</h6>
+                                            <span class="badge bg-success-light text-success rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹40</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="cold coffee with ice cream" data-type="veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Cold Coffee with Ice Cream" data-price="60" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Cold Coffee with Ice Cream</h6>
+                                            <span class="badge bg-success-light text-success rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹60</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="lemon tea" data-type="veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Lemon Tea" data-price="20" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Lemon Tea</h6>
+                                            <span class="badge bg-success-light text-success rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹20</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="pinacolada mocktail" data-type="veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Pinacolada Mocktail" data-price="75" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Pinacolada Mocktail</h6>
+                                            <span class="badge bg-success-light text-success rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹75</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="masala chaas" data-type="veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Masala Chaas" data-price="30" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Masala Chaas</h6>
+                                            <span class="badge bg-success-light text-success rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹30</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="blue lagoon mocktail" data-type="veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Blue Lagoon Mocktail" data-price="65" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Blue Lagoon Mocktail</h6>
+                                            <span class="badge bg-success-light text-success rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹65</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="badam milk" data-type="veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Badam Milk" data-price="45" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Badam Milk</h6>
+                                            <span class="badge bg-success-light text-success rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹45</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="col-md-6 menu-item-card" data-name="jaljeera" data-type="veg">
+                            <label class="item-selection-label w-100 m-0">
+                                <input type="checkbox" class="d-none item-checkbox" value="Jaljeera" data-price="25" onchange="onItemSelectionChange()">
+                                <div class="card item-card border-0 rounded-4 p-3 shadow-sm bg-white">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="fw-bold mb-1 text-dark">Jaljeera</h6>
+                                            <span class="badge bg-success-light text-success rounded-pill font-monospace" style="font-size: 0.7rem; padding: 4px 8px;">VEG</span>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="fs-5 fw-bold text-gold">₹25</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Sticky Summary & Action -->
+        <div class="col-lg-4">
+            <div class="booking-card-sticky p-4 bg-white rounded-4 shadow" style="position: sticky; top: 120px; border: 1px solid #f1f1f1;">
+                <h4 class="font-heading fw-bold mb-4 text-dark">Selection Summary</h4>
+
+                <form method="POST" action="{{ url_for('main.submit_catering_selection') }}">
+                    <!-- Inputs for Backend Ingestion -->
+                    <input type="hidden" name="hall_id" value="{{ hall_id }}">
+                    <input type="hidden" name="is_custom" value="true">
+                    <input type="hidden" name="custom_price" id="custom_price" value="0">
+                    <input type="hidden" name="custom_items" id="custom_items" value="">
+
+                    <!-- Guest Count -->
+                    <div class="mb-4">
+                        <label class="form-label text-dark fw-bold small">Number of Guests</label>
+                        <div class="d-flex align-items-center justify-content-between p-3 rounded-4 bg-light">
+                            <button type="button" class="btn btn-light rounded-circle shadow-sm border" style="width: 40px; height: 40px;" onclick="updateCustomizerGuests(-50)">
+                                <i class="fas fa-minus text-dark"></i>
+                            </button>
+                            <div class="text-center">
+                                <span class="fs-4 fw-bold d-block text-dark lh-1" id="guestCountDisplay">200</span>
+                                <span class="small text-muted">guests</span>
+                            </div>
+                            <button type="button" class="btn btn-light rounded-circle shadow-sm border" style="width: 40px; height: 40px;" onclick="updateCustomizerGuests(50)">
+                                <i class="fas fa-plus text-dark"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Details Box -->
+                    <div class="border-top pt-3 mb-4 d-none" id="summaryDetailsBox">
+                        <div class="mb-3">
+                            <span class="text-muted small fw-bold d-block mb-1">Selected Dishes:</span>
+                            <div id="selectedDishesList" class="small text-secondary fw-medium" style="max-height: 120px; overflow-y: auto; line-height: 1.6;">
+                                None Selected
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Per Plate Rate</span>
+                            <span class="fw-bold text-dark" id="summaryPerPlate">₹0</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
+                            <span class="fw-bold text-dark">Estimated Total</span>
+                            <span class="fs-4 fw-bold text-gold" id="summaryTotalAmount">₹0</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="btnSubmitCustomMenu" class="btn btn-gold-light text-white w-100 py-3 rounded-3 fw-bold fs-5 mt-2" style="background: var(--gold-light);" disabled>
+                        Select at least 1 item
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Premium Styling Overrides */
+    .bg-success-light { background-color: #d1e7dd !important; }
+    .bg-danger-light { background-color: #f8d7da !important; }
+    
+    .active-pill {
+        background-color: var(--gold, #d4af37) !important;
+        color: white !important;
+        box-shadow: 0 4px 10px rgba(212, 175, 55, 0.3);
+    }
+    
+    .item-card {
+        border: 2px solid transparent !important;
+        transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+        cursor: pointer;
+    }
+    .item-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.08) !important;
+    }
+    
+    /* Checked Card Styles */
+    input[type="checkbox"]:checked + .item-card {
+        border-color: var(--gold, #d4af37) !important;
+        background-color: #fdfaf5 !important;
+        box-shadow: 0 4px 15px rgba(212, 175, 55, 0.15) !important;
+    }
+    
+    .btn-gold-light {
+        background-color: #e6c567;
+        border: none;
+        transition: background-color 0.2s;
+    }
+</style>
+
+<script>
+    let guestCount = 200;
+    let pricePerPlate = 0;
+    let menuTypeFilter = 'veg';
+
+    function switchMenuTab(type) {
+        menuTypeFilter = type;
+        
+        // Update Pill Buttons styling
+        const btnVeg = document.getElementById('toggleVeg');
+        const btnNonVeg = document.getElementById('toggleNonVeg');
+        
+        if (type === 'veg') {
+            btnVeg.className = 'btn btn-sm w-50 rounded-pill fw-bold text-white active-pill';
+            btnNonVeg.className = 'btn btn-sm w-50 rounded-pill fw-bold text-muted';
+            btnNonVeg.style.background = 'none';
+        } else {
+            btnNonVeg.className = 'btn btn-sm w-50 rounded-pill fw-bold text-white active-pill';
+            btnVeg.className = 'btn btn-sm w-50 rounded-pill fw-bold text-muted';
+            btnVeg.style.background = 'none';
+        }
+        
+        // Hide and clear non-veg items if veg tab is active
+        const cards = document.querySelectorAll('.menu-item-card');
+        cards.forEach(card => {
+            const cardType = card.getAttribute('data-type');
+            if (type === 'veg' && cardType === 'non-veg') {
+                card.style.setProperty('display', 'none', 'important');
+                const cb = card.querySelector('.item-checkbox');
+                if (cb) cb.checked = false;
+            } else {
+                card.style.removeProperty('display');
+            }
+        });
+        
+        // Run search filter on top of type filter to preserve search states
+        filterMenuItems();
+        onItemSelectionChange();
+    }
+
+    function filterMenuItems() {
+        const query = document.getElementById('menuSearch').value.toLowerCase().trim();
+        const cards = document.querySelectorAll('.menu-item-card');
+        
+        cards.forEach(card => {
+            const cardType = card.getAttribute('data-type');
+            const cardName = card.getAttribute('data-name');
+            
+            // Check if card matches tab filter
+            const matchesTab = !(menuTypeFilter === 'veg' && cardType === 'non-veg');
+            
+            // Check if card matches search query
+            const matchesSearch = cardName.includes(query);
+            
+            if (matchesTab && matchesSearch) {
+                card.style.removeProperty('display');
+            } else {
+                card.style.setProperty('display', 'none', 'important');
+            }
+        });
+    }
+
+    function updateCustomizerGuests(change) {
+        guestCount = Math.max(50, guestCount + change);
+        document.getElementById('guestCountDisplay').innerText = guestCount;
+        calculateCustomizerTotal();
+    }
+
+    function onItemSelectionChange() {
+        const checkboxes = document.querySelectorAll('.item-checkbox:checked');
+        let totalRate = 0;
+        let selectedNames = [];
+        
+        checkboxes.forEach(cb => {
+            totalRate += parseFloat(cb.getAttribute('data-price'));
+            selectedNames.push(cb.value);
+        });
+        
+        pricePerPlate = totalRate;
+        
+        // Update form hidden fields
+        document.getElementById('custom_price').value = totalRate;
+        document.getElementById('custom_items').value = selectedNames.join(', ');
+        
+        // Update Sidebar UI elements
+        const summaryBox = document.getElementById('summaryDetailsBox');
+        const listDiv = document.getElementById('selectedDishesList');
+        const rateSpan = document.getElementById('summaryPerPlate');
+        const btnSubmit = document.getElementById('btnSubmitCustomMenu');
+        
+        if (selectedNames.length > 0) {
+            summaryBox.classList.remove('d-none');
+            listDiv.innerHTML = selectedNames.map(name => `<div class="d-flex align-items-center mb-1"><i class="fas fa-check-circle text-gold me-2"></i> ${name}</div>`).join('');
+            rateSpan.innerText = '₹' + totalRate.toLocaleString();
+            
+            btnSubmit.disabled = false;
+            btnSubmit.style.backgroundColor = 'var(--gold, #d4af37)';
+            btnSubmit.innerText = 'Select Custom Menu';
+        } else {
+            summaryBox.classList.add('d-none');
+            listDiv.innerText = 'None Selected';
+            rateSpan.innerText = '₹0';
+            
+            btnSubmit.disabled = true;
+            btnSubmit.style.backgroundColor = 'var(--gold-light, #e6c567)';
+            btnSubmit.innerText = 'Select at least 1 item';
+        }
+        
+        calculateCustomizerTotal();
+    }
+
+    function calculateCustomizerTotal() {
+        const summaryTotal = document.getElementById('summaryTotalAmount');
+        if (pricePerPlate > 0) {
+            const total = guestCount * pricePerPlate;
+            summaryTotal.innerText = '₹' + total.toLocaleString();
+        } else {
+            summaryTotal.innerText = '₹0';
+        }
+    }
+
+    // Initialize Page
+    document.addEventListener('DOMContentLoaded', () => {
+        switchMenuTab('veg');
+    });
+</script>
+
+{% include 'shared/footer.html' %}

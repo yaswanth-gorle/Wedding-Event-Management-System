@@ -1,0 +1,211 @@
+{% include 'shared/navbar.html' %}
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-gavel text-primary me-2"></i>Review Moderation</h2>
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary btn-sm">
+            <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+        </a>
+    </div>
+
+    <ul class="nav nav-pills mb-4" id="reviewTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="halls-tab" data-bs-toggle="pill" data-bs-target="#halls" type="button"
+                role="tab">Halls ({{ hall_revs|length }})</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="vendors-tab" data-bs-toggle="pill" data-bs-target="#vendors" type="button"
+                role="tab">Vendors ({{ vendor_revs|length }})</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="catering-tab" data-bs-toggle="pill" data-bs-target="#catering" type="button"
+                role="tab">Catering ({{ catering_revs|length }})</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="decor-tab" data-bs-toggle="pill" data-bs-target="#decor" type="button"
+                role="tab">Decoration ({{ decor_revs|length }})</button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="reviewTabsContent">
+        <!-- Halls Tab -->
+        <div class="tab-pane fade show active" id="halls" role="tabpanel">
+            {% if hall_revs %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>User</th>
+                            <th>Hall</th>
+                            <th>Rating</th>
+                            <th>Comment</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rev in hall_revs %}
+                        <tr>
+                            <td><strong>{{ rev.user.name }}</strong></td>
+                            <td>{{ rev.hall.name }}</td>
+                            <td>
+                                <span class="text-warning">
+                                    {% for i in range(rev.rating) %}<i class="fas fa-star text-warning"></i>{% endfor %}
+                                    {% for i in range(5 - rev.rating) %}<i class="far fa-star text-muted"></i>{% endfor
+                                    %}
+                                </span>
+                            </td>
+                            <td><small>{{ rev.comment }}</small></td>
+                            <td>{{ rev.created_at.strftime('%Y-%m-%d') }}</td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{{ url_for('admin.review_action', review_type='hall', review_id=rev.id, action='approve') }}"
+                                        class="btn btn-success">Approve</a>
+                                    <a href="{{ url_for('admin.review_action', review_type='hall', review_id=rev.id, action='delete') }}"
+                                        class="btn btn-danger"
+                                        onclick="return confirm('Delete this review?')">Delete</a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-check-circle text-muted fa-3x mb-3"></i>
+                <p class="text-muted">No pending hall reviews.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Vendors Tab -->
+        <div class="tab-pane fade" id="vendors" role="tabpanel">
+            {% if vendor_revs %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>User</th>
+                            <th>Vendor</th>
+                            <th>Rating</th>
+                            <th>Comment</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rev in vendor_revs %}
+                        <tr>
+                            <td><strong>{{ rev.user.name }}</strong></td>
+                            <td>{{ rev.vendor.name }} ({{ rev.vendor.category }})</td>
+                            <td>
+                                <span class="text-warning">
+                                    {% for i in range(rev.rating) %}<i class="fas fa-star text-warning"></i>{% endfor %}
+                                </span>
+                            </td>
+                            <td><small>{{ rev.comment }}</small></td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{{ url_for('admin.review_action', review_type='vendor', review_id=rev.id, action='approve') }}"
+                                        class="btn btn-success">Approve</a>
+                                    <a href="{{ url_for('admin.review_action', review_type='vendor', review_id=rev.id, action='delete') }}"
+                                        class="btn btn-danger">Delete</a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-center text-muted py-5">No pending vendor reviews.</p>
+            {% endif %}
+        </div>
+
+        <!-- Catering Tab -->
+        <div class="tab-pane fade" id="catering" role="tabpanel">
+            {% if catering_revs %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>User</th>
+                            <th>Catering Package</th>
+                            <th>Rating</th>
+                            <th>Comment</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rev in catering_revs %}
+                        <tr>
+                            <td><strong>{{ rev.user.name }}</strong></td>
+                            <td>{{ rev.catering.name }}</td>
+                            <td>
+                                <span class="text-warning">
+                                    {% for i in range(rev.rating) %}<i class="fas fa-star text-warning"></i>{% endfor %}
+                                </span>
+                            </td>
+                            <td><small>{{ rev.comment }}</small></td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{{ url_for('admin.review_action', review_type='catering', review_id=rev.id, action='approve') }}"
+                                        class="btn btn-success">Approve</a>
+                                    <a href="{{ url_for('admin.review_action', review_type='catering', review_id=rev.id, action='delete') }}"
+                                        class="btn btn-danger">Delete</a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-center text-muted py-5">No pending catering reviews.</p>
+            {% endif %}
+        </div>
+
+        <!-- Decor Tab -->
+        <div class="tab-pane fade" id="decor" role="tabpanel">
+            {% if decor_revs %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>User</th>
+                            <th>Decor Package</th>
+                            <th>Rating</th>
+                            <th>Comment</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rev in decor_revs %}
+                        <tr>
+                            <td><strong>{{ rev.user.name }}</strong></td>
+                            <td>{{ rev.decoration.name }}</td>
+                            <td>
+                                <span class="text-warning">
+                                    {% for i in range(rev.rating) %}<i class="fas fa-star text-warning"></i>{% endfor %}
+                                </span>
+                            </td>
+                            <td><small>{{ rev.comment }}</small></td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{{ url_for('admin.review_action', review_type='decoration', review_id=rev.id, action='approve') }}"
+                                        class="btn btn-success">Approve</a>
+                                    <a href="{{ url_for('admin.review_action', review_type='decoration', review_id=rev.id, action='delete') }}"
+                                        class="btn btn-danger">Delete</a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-center text-muted py-5">No pending decoration reviews.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% include 'shared/footer.html' %}

@@ -1,0 +1,41 @@
+{% include 'shared/navbar.html' %}
+
+<div class="container py-5 mt-5" style="min-height: 70vh;">
+    <div class="text-center mb-5">
+        <h1 class="font-heading" style="color: var(--gold);">Frequently Asked Questions</h1>
+        <p class="lead text-muted mt-3">Find answers to common questions about our wedding management services.</p>
+    </div>
+    
+    <div class="accordion" id="faqAccordion">
+        <div class="accordion-item border-0 shadow-sm mb-3 rounded-4 overflow-hidden">
+            <h2 class="accordion-header">
+                <button class="accordion-button fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne">
+                    How do I book a venue?
+                </button>
+            </h2>
+            <div id="collapseOne" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+                <div class="accordion-body text-muted">
+                    Simply search for a hall, select your preferred catering and decoration packages, and submit a booking request. The hall owner will review and approve it.
+                </div>
+            </div>
+        </div>
+        <div class="accordion-item border-0 shadow-sm mb-3 rounded-4 overflow-hidden">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo">
+                    Can I customize the catering menu?
+                </button>
+            </h2>
+            <div id="collapseTwo" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                <div class="accordion-body text-muted">
+                    Yes! You can choose standard pre-set packages or use our custom menu builder to select individual dishes for your guests.
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="text-center mt-5">
+        <a href="{{ url_for('main.index') }}" class="btn btn-gold text-white px-4 py-2 rounded-pill">Back to Home</a>
+    </div>
+</div>
+
+{% include 'shared/footer.html' %}

@@ -1,0 +1,111 @@
+{% include 'shared/navbar.html' %}
+<div class="container mt-5 mb-5">
+    <div>
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="font-heading mb-1">Manage Vendors</h2>
+                <p class="text-muted mb-0">Approve or reject vendor profiles on the platform.</p>
+            </div>
+            <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary rounded-pill px-4">
+                <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+            </a>
+        </div>
+
+        <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light">
+                            <tr>
+                                <th class="ps-4 py-3 border-0 text-muted fw-bold">ID</th>
+                                <th class="py-3 border-0 text-muted fw-bold">Vendor Name</th>
+                                <th class="py-3 border-0 text-muted fw-bold">Category</th>
+                                <th class="py-3 border-0 text-muted fw-bold">Price</th>
+                                <th class="py-3 border-0 text-muted fw-bold text-center">Status</th>
+                                <th class="pe-4 py-3 border-0 text-muted fw-bold text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for vendor in vendors %}
+                            <tr>
+                                <td class="ps-4 py-3 text-muted">#{{ vendor.id }}</td>
+                                <td class="py-3 fw-bold">
+                                    <div class="d-flex align-items-center gap-3">
+                                        {% if vendor.image %}
+                                        <img src="{{ vendor.image }}" alt="{{ vendor.name }}"
+                                            class="rounded-circle object-fit-cover" width="40" height="40">
+                                        {% endif %}
+                                        <div>
+                                            {{ vendor.name }}
+                                            <div class="text-muted small fw-normal mt-1">
+                                                <i class="fas fa-envelope me-1"></i>{{ vendor.email or 'N/A' }}<br>
+                                                <i class="fas fa-phone-alt me-1"></i>{{ vendor.contact_number or 'N/A'
+                                                }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="py-3"><span class="badge bg-secondary rounded-pill">{{ vendor.category
+                                        }}</span></td>
+                                <td class="py-3 text-muted">₹{{ '{:,.0f}'.format(vendor.price) if vendor.price else '0'
+                                    }}</td>
+                                <td class="py-3 text-center">
+                                    {% if vendor.approved %}
+                                    <span
+                                        class="badge bg-success bg-opacity-10 text-success rounded-pill px-3 py-2 border border-success border-opacity-25"><i
+                                            class="fas fa-check-circle me-1"></i>Approved</span>
+                                    {% else %}
+                                    <span
+                                        class="badge bg-warning bg-opacity-10 text-warning rounded-pill px-3 py-2 border border-warning border-opacity-25"><i
+                                            class="fas fa-clock me-1"></i>Pending</span>
+                                    {% endif %}
+                                </td>
+                                <td class="pe-4 py-3 text-end">
+                                    <div class="d-flex justify-content-end gap-2">
+                                        <!-- View Button -->
+                                        <a href="{{ url_for('main.vendor_details', vendor_id=vendor.id) }}"
+                                            class="btn btn-sm btn-outline-primary rounded-pill px-3" target="_blank"
+                                            title="View Profile">
+                                            <i class="fas fa-eye"></i> View
+                                        </a>
+
+                                        <!-- Approve/Reject Form -->
+                                        <form action="{{ url_for('admin.approve_vendor', vendor_id=vendor.id) }}"
+                                            method="POST" class="d-inline">
+                                            {% if vendor.approved %}
+                                            <button type="submit"
+                                                class="btn btn-sm btn-outline-danger rounded-pill px-3"
+                                                title="Revoke Approval">
+                                                <i class="fas fa-times me-1"></i>Revoke
+                                            </button>
+                                            {% else %}
+                                            <button type="submit" class="btn btn-sm btn-success rounded-pill px-3"
+                                                title="Approve Vendor">
+                                                <i class="fas fa-check me-1"></i>Approve
+                                            </button>
+                                            {% endif %}
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="6" class="text-center py-5 text-muted">
+                                    <i class="fas fa-store-slash fa-3x mb-3 opacity-25"></i>
+                                    <p class="mb-0">No vendors found on the platform yet.</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% if vendors|length > 0 %}
+            <div class="card-footer bg-white border-top py-3 text-muted small">
+                Showing {{ vendors|length }} registered vendor(s)
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% include 'shared/footer.html' %}

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ invitation.couple_name }} - You're Invited</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #F9F8F6;
+            font-family: 'Montserrat', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #4A4A4A;
+        }
+        .invitation-card {
+            background: white;
+            max-width: 600px;
+            width: 100%;
+            padding: 4rem 3rem;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.05);
+            border: 1px solid #EAE0D5;
+            position: relative;
+            margin: 20px;
+        }
+        .invitation-card::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            bottom: 15px;
+            left: 15px;
+            right: 15px;
+            border: 1px solid #D4AF37;
+            pointer-events: none;
+            opacity: 0.5;
+        }
+        .intro-text {
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            font-size: 0.85rem;
+            color: #8C8C8C;
+            margin-bottom: 2rem;
+            font-weight: 500;
+        }
+        .names {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5rem;
+            color: #2C2C2C;
+            margin-bottom: 2rem;
+            line-height: 1.2;
+        }
+        .ampersand {
+            font-size: 2rem;
+            color: #D4AF37;
+            font-style: italic;
+            display: block;
+            margin: 10px 0;
+        }
+        .details-section {
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid #EAE0D5;
+            width: 80%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .detail-item {
+            margin-bottom: 1.5rem;
+        }
+        .detail-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #D4AF37;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+        .detail-value {
+            font-size: 1.1rem;
+            font-weight: 300;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="invitation-card animate__animated animate__fadeInUp">
+        <div class="intro-text">Together with their families</div>
+        
+        <div class="names">
+            {{ invitation.couple_name.split('&')[0] | replace(' and ', '') | trim }}
+            <span class="ampersand">&amp;</span>
+            {% if '&' in invitation.couple_name %}
+                {{ invitation.couple_name.split('&')[1] | trim }}
+            {% elif 'and' in invitation.couple_name %}
+                {{ invitation.couple_name.split('and')[1] | trim }}
+            {% else %}
+                {{ invitation.couple_name }}
+            {% endif %}
+        </div>
+
+        <div class="intro-text" style="font-size: 0.75rem; margin-top: 2rem; letter-spacing: 3px;">
+            Joyfully invite you to celebrate<br>their wedding
+        </div>
+
+        <div class="details-section">
+            <div class="detail-item">
+                <div class="detail-label">When</div>
+                <div class="detail-value">{{ invitation.event_date }}</div>
+            </div>
+            
+            <div class="detail-item mb-0">
+                <div class="detail-label">Where</div>
+                <div class="detail-value">{{ invitation.venue }}</div>
+            </div>
+            
+            {% if invitation.stream_link %}
+            <div class="detail-item mt-5 pt-2 border-top">
+                <a href="{{ invitation.stream_link }}" target="_blank" class="btn text-white rounded-pill px-4 py-2" style="background-color: #D4AF37; font-weight: 500; font-family: 'Montserrat', sans-serif; letter-spacing: 1px;">
+                    <i class="fas fa-video me-2"></i> Watch Live Stream
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+</body>
+</html>

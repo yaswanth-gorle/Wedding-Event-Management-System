@@ -1,0 +1,181 @@
+<footer>
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-4 col-md-6 mb-4 mb-lg-0">
+                <div class="footer-logo">
+                    <div class="heart-icon"><i class="fas fa-heart"></i></div>
+                    <span>Smart Wedding</span>
+                </div>
+                <p class="footer-text">
+                    Your one-stop destination for planning the perfect wedding. Book venues, catering, decoration, and
+                    more.
+                </p>
+                <div class="footer-socials">
+                    <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+                    <a href="#" class="social-icon"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+                </div>
+            </div>
+
+            <div class="col-lg-2 col-md-6 mb-4 mb-lg-0">
+                <h5 class="footer-heading">Services</h5>
+                <ul class="footer-links">
+                    <li><a href="{{ url_for('main.view_halls') }}">Function Halls</a></li>
+                    <li><a href="{{ url_for('main.generic_catering') }}">Catering Services</a></li>
+                    <li><a href="{{ url_for('main.generic_decoration') }}">Decoration</a></li>
+                    <li><a href="{{ url_for('main.vendor_category', category='photography') }}">Photography</a></li>
+                    <li><a href="{{ url_for('main.vendor_category', category='music-dj') }}">Music & DJ</a></li>
+                </ul>
+            </div>
+
+            <div class="col-lg-2 col-md-6 mb-4 mb-md-0">
+                <h5 class="footer-heading">Quick Links</h5>
+                <ul class="footer-links">
+                    <li><a href="{{ url_for('main.about') }}">About Us</a></li>
+                    <li><a href="{{ url_for('main.how_it_works') }}">How It Works</a></li>
+                    <li><a href="{{ url_for('main.pricing') }}">Pricing</a></li>
+                    <li><a href="{{ url_for('main.faq') }}">FAQs</a></li>
+                    <li><a href="{{ url_for('main.contact') }}">Contact Us</a></li>
+                </ul>
+            </div>
+
+            <div class="col-lg-4 col-md-6">
+                <h5 class="footer-heading">Contact Us</h5>
+                <ul class="contact-info">
+                    <li>
+                        <i class="fas fa-map-marker-alt mt-1"></i>
+                        <span>123 Wedding Street, Mumbai,<br>Maharashtra 400001</span>
+                    </li>
+                    <li>
+                        <i class="fas fa-phone-alt mt-1"></i>
+                        <span>+91 98765 43210</span>
+                    </li>
+                    <li>
+                        <i class="far fa-envelope mt-1"></i>
+                        <span>hello@smartwedding.com</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<!-- Floating Chatbot -->
+<div id="chatbot-container" class="shadow-lg rounded-4 overflow-hidden d-flex flex-column"
+    style="position: fixed; bottom: 85px; right: 20px; width: 350px; height: 450px; background: white; z-index: 1050; display: none !important; border: 1px solid #eee;">
+    <!-- Header -->
+    <div class="p-3 text-white d-flex justify-content-between align-items-center" style="background: #d4af37;">
+        <h6 class="mb-0 fw-bold"><i class="fas fa-robot me-2"></i> Smart Assistant</h6>
+        <button type="button" class="btn-close btn-close-white" onclick="toggleChat()"
+            style="font-size: 0.8rem;"></button>
+    </div>
+
+    <!-- Chat Body -->
+    <div id="chat-body" class="p-3 flex-grow-1" style="overflow-y: auto; background: #fafafa;">
+        <div class="d-flex mb-3">
+            <div class="bg-light p-2 rounded-3 text-muted small shadow-sm"
+                style="max-width: 80%; border-bottom-left-radius: 0 !important;">
+                Hi there! 👋 I'm your Smart Assistant. You can ask me about:
+                <ul class="mb-0 mt-1 ps-3">
+                    <li>Booking</li>
+                    <li>Catering</li>
+                    <li>Payment</li>
+                    <li>Cancellation</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Input Form -->
+    <div class="p-2 border-top bg-white">
+        <form id="chat-form" class="d-flex" onsubmit="handleChatSubmit(event)">
+            <input type="text" id="chat-input" class="form-control border-0 bg-light me-2"
+                placeholder="Type a message..." required style="border-radius: 20px; font-size: 0.9rem;">
+            <button type="submit" class="btn rounded-circle text-white shadow-sm"
+                style="background: #d4af37; width: 40px; height: 40px; min-width: 40px;">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Floating Button -->
+<button onclick="toggleChat()" class="btn rounded-circle shadow-lg text-white"
+    style="position: fixed; bottom: 20px; right: 20px; width: 60px; height: 60px; font-size: 1.5rem; background: #d4af37; z-index: 1049; border: 3px solid white;">
+    <i class="fas fa-comment-dots"></i>
+</button>
+
+<script>
+    function toggleChat() {
+        const container = document.getElementById('chatbot-container');
+        if (container.style.getPropertyValue('display') === 'none') {
+            container.style.setProperty('display', 'flex', 'important');
+        } else {
+            container.style.setProperty('display', 'none', 'important');
+        }
+    }
+
+    function appendMessage(sender, text) {
+        const body = document.getElementById('chat-body');
+        const div = document.createElement('div');
+        div.className = sender === 'user' ? 'd-flex mb-3 justify-content-end' : 'd-flex mb-3';
+
+        const bubble = document.createElement('div');
+        if (sender === 'user') {
+            bubble.className = 'p-2 rounded-3 text-white small shadow-sm';
+            bubble.style.background = '#d4af37';
+            bubble.style.maxWidth = '80%';
+            bubble.style.borderBottomRightRadius = '0';
+        } else {
+            bubble.className = 'bg-light p-2 rounded-3 text-muted small shadow-sm';
+            bubble.style.maxWidth = '80%';
+            bubble.style.borderBottomLeftRadius = '0';
+        }
+        bubble.innerText = text;
+
+        div.appendChild(bubble);
+        body.appendChild(div);
+        body.scrollTop = body.scrollHeight; // Auto-scroll to bottom
+    }
+
+    function getBotResponse(input) {
+        input = input.toLowerCase();
+
+        if (input.includes('book') || input.includes('hall') || input.includes('reserve')) {
+            return "To book a venue, go to the 'Halls' page, select a venue to see details, pick a date, and select any catering or decoration add-ons you'd like.";
+        } else if (input.includes('cancel')) {
+            return "You can cancel a booking from your 'My Bookings' page by clicking 'View Details' and scrolling down to the red Cancel button.";
+        } else if (input.includes('cater') || input.includes('food')) {
+            return "We offer various Veg and Non-Veg catering packages (Silver, Gold, Platinum). You can select them while booking your hall.";
+        } else if (input.includes('pay') || input.includes('invoice')) {
+            return "Payments are finalized closer to the event date, but your invoice is generated immediately in the 'My Bookings' section.";
+        } else if (input.includes('hi') || input.includes('hello')) {
+            return "Hello! How can I help you make your event special today?";
+        } else {
+            return "I'm not exactly sure how to answer that. Please use the Contact Form on the support page to send a message to our human support team!";
+        }
+    }
+
+    function handleChatSubmit(e) {
+        e.preventDefault();
+        const inputField = document.getElementById('chat-input');
+        const userText = inputField.value.trim();
+        if (!userText) return;
+
+        // Display User Message
+        appendMessage('user', userText);
+        inputField.value = '';
+
+        // Simulate Typing delay
+        setTimeout(() => {
+            const response = getBotResponse(userText);
+            appendMessage('bot', response);
+        }, 600);
+    }
+</script>
+
+<!-- Bootstrap JS Bundle -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

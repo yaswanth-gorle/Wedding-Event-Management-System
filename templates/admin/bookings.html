@@ -1,0 +1,167 @@
+{% include 'shared/navbar.html' %}
+<div class="container mt-5 mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="font-heading mb-1"><i class="fas fa-calendar-check me-2 text-primary"></i>All Bookings</h2>
+            <p class="text-muted mb-0">View and manage all hall bookings across the platform.</p>
+        </div>
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary shadow-sm">
+            <i class="fas fa-arrow-left me-2"></i> Back to Dashboard
+        </a>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 text-center py-3">
+                <div class="h4 fw-bold text-primary mb-0">{{ stats.total }}</div>
+                <div class="text-muted small">Total</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 text-center py-3">
+                <div class="h4 fw-bold text-success mb-0">{{ stats.confirmed }}</div>
+                <div class="text-muted small">Confirmed</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 text-center py-3">
+                <div class="h4 fw-bold text-warning mb-0">{{ stats.pending }}</div>
+                <div class="text-muted small">Pending</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 text-center py-3">
+                <div class="h4 fw-bold text-danger mb-0">{{ stats.cancelled }}</div>
+                <div class="text-muted small">Cancelled</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ 'success' if category == 'success' else 'danger' if category == 'danger' else 'info' }} alert-dismissible fade show rounded-3" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light text-muted">
+                        <tr>
+                            <th class="ps-4 py-3 fw-bold border-0">#ID</th>
+                            <th class="py-3 fw-bold border-0">Customer</th>
+                            <th class="py-3 fw-bold border-0">Hall</th>
+                            <th class="py-3 fw-bold border-0">Booking Date</th>
+                            <th class="py-3 fw-bold border-0">Function</th>
+                            <th class="py-3 fw-bold border-0">Catering</th>
+                            <th class="py-3 fw-bold border-0">Decoration</th>
+                            <th class="py-3 fw-bold border-0 text-center">Total</th>
+                            <th class="pe-4 py-3 fw-bold border-0 text-center">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in bookings %}
+                        <tr>
+                            <td class="ps-4 py-3 text-muted fw-semibold">#{{ booking.id }}</td>
+                            <td class="py-3">
+                                <div class="d-flex align-items-center">
+                                    <div class="rounded-circle bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center me-2 fw-bold"
+                                        style="width: 34px; height: 34px; font-size: 0.75rem;">
+                                        {{ booking.customer.name[:2].upper() }}
+                                    </div>
+                                    <div>
+                                        <div class="fw-semibold">{{ booking.customer.name }}</div>
+                                        <div class="text-muted small">{{ booking.customer.email }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="py-3">
+                                {% if booking.hall %}
+                                <div class="fw-semibold">{{ booking.hall.name }}</div>
+                                <div class="text-muted small"><i class="fas fa-map-marker-alt me-1"></i>{{ booking.hall.location or 'N/A' }}</div>
+                                {% else %}
+                                <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
+                            <td class="py-3 text-muted">
+                                <i class="fas fa-calendar-alt me-1 text-primary opacity-50"></i>
+                                {{ booking.formatted_date if booking.formatted_date else booking.booking_date }}
+                            </td>
+                            <td class="py-3">
+                                {% if booking.function_type %}
+                                <span class="badge bg-light text-dark border rounded-pill px-2">{{ booking.function_type }}</span>
+                                {% else %}
+                                <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
+                            <td class="py-3">
+                                {% if booking.catering %}
+                                <span class="text-success small"><i class="fas fa-utensils me-1"></i>{{ booking.catering.name[:20] }}{% if booking.catering.name|length > 20 %}…{% endif %}</span>
+                                {% else %}
+                                <span class="text-muted small">None</span>
+                                {% endif %}
+                            </td>
+                            <td class="py-3">
+                                {% if booking.decoration %}
+                                <span class="text-purple small"><i class="fas fa-paint-brush me-1"></i>{{ booking.decoration.name[:20] }}{% if booking.decoration.name|length > 20 %}…{% endif %}</span>
+                                {% else %}
+                                <span class="text-muted small">None</span>
+                                {% endif %}
+                            </td>
+                            <td class="py-3 text-center fw-semibold">
+                                {% if booking.hall %}
+                                    {% set total = booking.hall.price %}
+                                    {% if booking.catering %}{% set total = total + booking.catering.price * 200 %}{% endif %}
+                                    {% if booking.decoration %}{% set total = total + booking.decoration.price %}{% endif %}
+                                    ₹{{ '{:,.0f}'.format(total) }}
+                                {% else %}—{% endif %}
+                            </td>
+                            <td class="py-3 text-center">
+                                {% if booking.status == 'Confirmed' %}
+                                <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill px-3 py-2">
+                                    <i class="fas fa-check-circle me-1"></i>Confirmed
+                                </span>
+                                {% elif booking.status == 'Pending' %}
+                                <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 rounded-pill px-3 py-2">
+                                    <i class="fas fa-clock me-1"></i>Pending
+                                </span>
+                                {% elif booking.status == 'Cancelled' %}
+                                <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 rounded-pill px-3 py-2">
+                                    <i class="fas fa-times-circle me-1"></i>Cancelled
+                                </span>
+                                {% else %}
+                                <span class="badge bg-secondary rounded-pill px-3 py-2">{{ booking.status }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="9" class="text-center py-5">
+                                <div class="text-muted">
+                                    <i class="far fa-calendar-times fa-3x mb-3 opacity-25"></i>
+                                    <h5 class="font-heading text-dark">No Bookings Yet</h5>
+                                    <p class="mb-0">No bookings have been made on the platform yet.</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% if bookings|length > 0 %}
+        <div class="card-footer bg-white border-top py-3 text-muted small">
+            Showing {{ bookings|length }} booking(s) total
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% include 'shared/footer.html' %}

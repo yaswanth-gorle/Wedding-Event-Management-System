@@ -1,0 +1,137 @@
+{% include 'shared/navbar.html' %}
+<div class="container mt-5 mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="font-heading mb-1">Vendor Dashboard</h2>
+            <p class="text-muted mb-0">Manage your services and view client bookings</p>
+        </div>
+        {% if vendor %}
+        {% if not vendor.approved %}
+        <div class="alert alert-warning mb-0 p-2 px-3 small border-0 rounded-pill d-flex align-items-center">
+            <i class="fas fa-clock me-2"></i> Account Pending Admin Approval
+        </div>
+        {% else %}
+        <div class="alert alert-success mb-0 p-2 px-3 small border-0 rounded-pill d-flex align-items-center">
+            <i class="fas fa-check-circle me-2"></i> Account Approved & Active
+        </div>
+        {% endif %}
+        {% else %}
+        <div class="alert alert-danger mb-0 p-2 px-3 small border-0 rounded-pill d-flex align-items-center">
+            <i class="fas fa-exclamation-triangle me-2"></i> Profile Incomplete
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row mb-5 g-3">
+        <div class="col-md-6">
+            <div class="stat-card-premium d-flex align-items-center gap-3">
+                <div class="stat-icon-circle bg-info-light">
+                    <i class="fas fa-briefcase text-info"></i>
+                </div>
+                <div class="flex-grow-1">
+                    <div class="stat-label-new">Service Status</div>
+                    <h3 class="stat-number-new mb-1" style="font-size: 1.1rem; line-height: 1.2;">{{ vendor.name if vendor else 'Not Created' }}</h3>
+                    {% if vendor %}
+                    <div>
+                        <span class="badge bg-light text-dark border rounded-pill px-3 py-1" style="font-size: 0.75rem;">Type: {{ vendor.category }}</span>
+                    </div>
+                    {% else %}
+                    <a href="{{ url_for('vendor.vendor_setup_profile') }}"
+                        class="btn btn-invoice py-1 justify-content-center text-decoration-none mt-2" style="font-size: 0.75rem;">Setup Profile &rarr;</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="stat-card-premium d-flex align-items-center gap-3">
+                <div class="stat-icon-circle bg-gold-light">
+                    <i class="far fa-calendar-check text-gold"></i>
+                </div>
+                <div class="flex-grow-1">
+                    <div class="stat-label-new">Active Bookings</div>
+                    <h3 class="stat-number-new">{{ bookings|length }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if not vendor %}
+    <div class="card shadow-sm border-0 border-start border-warning border-4 mb-5">
+        <div class="card-body p-4">
+            <h5 class="fw-bold">Welcome to the Vendor Program!</h5>
+            <p class="text-muted mb-0">Your account is registered as a Vendor. Please click the <strong>Setup
+                    Profile</strong> button to
+                finalize your service profile (pricing, category, description, and images) so customers can start
+                booking you!</p>
+            <div class="mt-3">
+                <a href="{{ url_for('vendor.vendor_setup_profile') }}" class="btn btn-warning">Setup Profile Now</a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Recent Bookings Table -->
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-white border-bottom p-4 d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 font-heading">Client Inquiries & Bookings</h5>
+            <i class="fas fa-list text-muted"></i>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light text-muted">
+                        <tr>
+                            <th class="ps-4 py-3 fw-bold border-0">ID</th>
+                            <th class="py-3 fw-bold border-0">Customer</th>
+                            <th class="py-3 fw-bold border-0">Event Date</th>
+                            <th class="pe-4 py-3 fw-bold border-0 text-end">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in bookings %}
+                        <tr>
+                            <td class="ps-4 py-3 text-muted">#{{ booking.id }}</td>
+                            <td class="py-3 fw-bold">
+                                <div class="d-flex align-items-center">
+                                    <div class="rounded-circle bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center me-2"
+                                        style="width: 32px; height: 32px; font-size: 0.8rem;">
+                                        {{ booking.customer.name[:2].upper() if booking.customer else 'CU' }}
+                                    </div>
+                                    {{ booking.customer.name if booking.customer else 'Valued Customer' }}
+                                </div>
+                            </td>
+                            <td class="py-3"><i class="far fa-calendar-alt text-muted me-2"></i>{{ booking.booking_date
+                                }}</td>
+                            <td class="pe-4 py-3 text-end">
+                                <span class="badge-status badge-{{ booking.status.lower() }}">
+                                    {% if booking.status == 'Confirmed' %}
+                                    <i class="fas fa-check-circle"></i>
+                                    {% elif booking.status == 'Pending' %}
+                                    <i class="fas fa-clock"></i>
+                                    {% else %}
+                                    <i class="fas fa-times-circle"></i>
+                                    {% endif %}
+                                    {{ booking.status }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="text-center py-5">
+                                <div class="text-muted">
+                                    <i class="fas fa-inbox fs-2 mb-3 d-block"></i>
+                                    <p class="mb-0">No booking requests yet. Once customers book your services, they
+                                        will appear here.</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% include 'shared/footer.html' %}

@@ -1,0 +1,97 @@
+{% include 'shared/navbar.html' %}
+<div class="container mt-5" style="min-height: 70vh;">
+    <!-- Breadcrumbs -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb bg-light p-3 rounded shadow-sm">
+            <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}" class="text-decoration-none">Home</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('main.location_state', state_id=mandal.district.state_id) }}" class="text-decoration-none">{{ mandal.district.state.name }}</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('main.location_district', district_id=mandal.district_id) }}" class="text-decoration-none">{{ mandal.district.name }}</a></li>
+            <li class="breadcrumb-item active fw-bold text-dark" aria-current="page">{{ mandal.name }}</li>
+        </ol>
+    </nav>
+
+    <h2 class="font-heading mb-4 mt-4">Wedding Halls in {{ mandal.name }}</h2>
+    
+    {% if halls %}
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        {% for hall in halls %}
+        <div class="col">
+            <div class="card h-100 shadow-sm border-0 hall-card overflow-hidden">
+                <div class="position-relative">
+                    {% if hall.image %}
+                    <img src="{% if hall.image.startswith('http') %}{{ hall.image }}{% else %}{{ url_for('static', filename='uploads/halls/' ~ hall.image) }}{% endif %}" 
+                         class="card-img-top" alt="{{ hall.name }}" style="height: 200px; object-fit: cover;">
+                    {% else %}
+                    <img src="{{ url_for('static', filename='images/default.png') }}" class="card-img-top" style="height: 200px; object-fit: cover;">
+                    {% endif %}
+                    <div class="position-absolute top-0 end-0 m-2">
+                        <span class="badge bg-white text-dark shadow-sm">
+                            <i class="fas fa-star text-warning me-1"></i> {{ '%.1f'|format(hall.average_rating or 0.0) }}
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title fw-bold">{{ hall.name }}</h5>
+                    <p class="text-muted small mb-2"><i class="fas fa-map-marker-alt me-1"></i> {{ mandal.name }}, {{ mandal.district.name }}</p>
+                    
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        <div>
+                            <div class="small text-muted">Capacity</div>
+                            <div class="fw-bold"><i class="fas fa-users me-1 text-gold"></i> {{ hall.capacity }}</div>
+                        </div>
+                        <div class="text-end">
+                            <div class="small text-muted">Price</div>
+                            <div class="fw-bold text-success">₹{{ '{:,.0f}'.format(hall.price) }}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-white border-0 pt-0 pb-3">
+                    <a href="{{ url_for('main.hall_details', hall_id=hall.id) }}" class="btn btn-gold w-100">View Details</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <div class="mb-4">
+            <i class="fas fa-search-location fa-4x text-muted opacity-50"></i>
+        </div>
+        <h4 class="text-muted">No wedding halls found in {{ mandal.name }}</h4>
+        <p class="text-muted mb-4">We're expanding! Check other areas or try a different search.</p>
+        <a href="{{ url_for('main.view_halls') }}" class="btn btn-outline-gold">Browse All Venues</a>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .hall-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .hall-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.15) !important;
+    }
+    .btn-gold {
+        background: var(--gold, #d4af37);
+        color: white;
+        border: none;
+        transition: background 0.3s;
+    }
+    .btn-gold:hover {
+        background: #b8962e;
+        color: white;
+    }
+    .btn-outline-gold {
+        border: 1px solid var(--gold, #d4af37);
+        color: var(--gold, #d4af37);
+    }
+    .btn-outline-gold:hover {
+        background: var(--gold, #d4af37);
+        color: white;
+    }
+    .text-gold {
+        color: var(--gold, #d4af37);
+    }
+</style>
+{% include 'shared/footer.html' %}

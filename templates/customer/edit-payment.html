@@ -1,0 +1,78 @@
+{% include 'shared/navbar.html' %}
+
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white border-bottom text-center py-4">
+                    <h3 class="mb-0 font-heading fw-bold">Pay Difference Amount</h3>
+                    <p class="text-muted mb-0">Modify Booking Payment Gateway</p>
+                </div>
+                <div class="card-body p-4">
+                    <!-- Billing Summary -->
+                    <div class="p-3 rounded mb-4" style="background: #fff5f5; border: 1px solid #ffe3e3;">
+                        <h5 class="font-heading mb-3 text-danger fw-bold"><i class="fas fa-file-invoice-dollar me-2"></i>Additional Charge Summary</h5>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">New booking total</span>
+                            <span class="fw-bold text-dark">₹{{ '{:,.0f}'.format(booking.hall.price + additional_charge) }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Already paid amount</span>
+                            <span class="fw-bold text-dark">₹{{ '{:,.0f}'.format(booking.hall.price) }}</span>
+                        </div>
+                        <hr class="my-2">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0 text-danger fw-bold">Additional Due</h5>
+                            <h4 class="mb-0 text-danger fw-bold">₹{{ '{:,.0f}'.format(additional_charge) }}</h4>
+                        </div>
+                    </div>
+
+                    <!-- Payment Form -->
+                    <form method="POST" action="{{ url_for('main.edit_booking_payment', booking_id=booking.id) }}">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Name on Card</label>
+                            <input type="text" class="form-control" placeholder="John Doe" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Card Number</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white"><i class="far fa-credit-card text-muted"></i></span>
+                                <input type="text" class="form-control border-start-0 ps-0" placeholder="0000 0000 0000 0000" maxlength="19" required>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Expiry Date</label>
+                                <input type="text" class="form-control" placeholder="MM/YY" maxlength="5" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">CVV</label>
+                                <input type="password" class="form-control" placeholder="123" maxlength="3" required>
+                            </div>
+                        </div>
+
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-danger py-2 fw-bold" style="font-size: 1.1rem; border: none;">
+                                Pay Difference ₹{{ '{:,.0f}'.format(additional_charge) }}
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="text-center mt-3">
+                        <small class="text-muted"><i class="fas fa-lock me-1"></i> Payments are processed securely.</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <a href="{{ url_for('main.edit_booking', booking_id=booking.id) }}" class="text-muted text-decoration-none">
+                    <i class="fas fa-arrow-left me-1"></i> Back to modifications
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% include 'shared/footer.html' %}

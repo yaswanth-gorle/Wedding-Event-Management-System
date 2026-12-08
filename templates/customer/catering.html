@@ -1,0 +1,575 @@
+{% include 'shared/navbar.html' %}
+<!-- Hero Section -->
+<div class="catering-hero position-relative py-5 mb-5" style="height: 350px; overflow: hidden;
+        background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('https://images.unsplash.com/photo-1600891964599-f61ba0e24092');
+        background-size: cover; background-position: center;">
+    <div class="position-absolute top-50 start-50 translate-middle text-center text-white w-100">
+        <h1 class="display-4 font-heading fw-bold mb-2" style="text-shadow: 2px 2px 10px rgba(0,0,0,0.9);">Catering
+            Services</h1>
+        <p class="lead fw-light" style="text-shadow: 1px 1px 5px rgba(0,0,0,0.9);">Delicious cuisine for your special
+            day</p>
+    </div>
+</div>
+
+<div class="container mb-5 pb-5">
+    <div class="row g-5">
+
+        <!-- Left Column: Packages -->
+        <div class="col-lg-8">
+
+            <!-- Type Toggle -->
+            <div class="d-flex mb-4 bg-light rounded-4 overflow-hidden shadow-sm" style="border: 1px solid #eaeaea;">
+                <div id="tabVeg" onclick="switchTab('veg')" class="w-50 text-center py-3 bg-white fw-bold active-tab"
+                    style="color: #2c5e3b; border-bottom: 3px solid #2c5e3b; cursor: pointer; transition: background 0.2s;">
+                    <i class="fas fa-leaf me-2"></i> Vegetarian
+                </div>
+                <div id="tabNonVeg" onclick="switchTab('non-veg')" class="w-50 text-center py-3 text-muted inactive-tab"
+                    style="cursor: pointer; transition: background 0.2s;">
+                    <i class="fas fa-drumstick-bite me-2" style="color: #d97736;"></i> Non-Vegetarian
+                </div>
+            </div>
+
+            <!-- Package Cards Wrapper -->
+            <div class="d-flex flex-column gap-4">
+
+                <!-- Package Card Template (We use a form to handle selection) -->
+                {% for catering in caterings %}
+                <input type="radio" name="selected_catering" id="cat_radio_{{ catering.id }}" value="{{ catering.id }}"
+                    class="d-none" onchange="updateOrderSummary('{{ catering.name }}', {{ catering.price }})">
+                <label for="cat_radio_{{ catering.id }}" class="w-100 catering-package-label"
+                    data-type="{{ catering.menu_type }}">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 catering-package-card w-100">
+                        <div class="catering-card-details">
+                            <h3 class="font-heading fw-bold mb-1" style="color: #997400;">{{ catering.name }}</h3>
+                            <p class="text-muted small mb-0">{{ catering.description or 'A delightful vegetarian spread with essential dishes' }}</p>
+                        </div>
+                        <div class="package-price-badge">
+                            <h3 class="text-gold fw-bold mb-0">₹{{ '{:,.0f}'.format(catering.price) }}</h3>
+                            <span class="text-muted small">per plate</span>
+                            <div class="mt-2">
+                                {% set approved_reviews = [] %}
+                                {% for r in catering.reviews %}
+                                {% if r.status == 'Approved' %}
+                                {% set _ = approved_reviews.append(r) %}
+                                {% endif %}
+                                {% endfor %}
+                                <button type="button" class="btn btn-sm btn-outline-gold rounded-pill position-relative"
+                                    style="z-index: 10;" data-bs-toggle="modal"
+                                    data-bs-target="#cateringReviewModal{{ catering.id }}"
+                                    onclick="event.preventDefault(); event.stopPropagation();">
+                                    <i class="fas fa-star text-warning"></i> {{ catering.average_rating|round(1) }}
+                                    ({{ approved_reviews|length }} Reviews)
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="row text-muted mt-4" style="font-size: 0.95rem;">
+                            {% set feature_list = catering.features.split('\n') if catering.features else ['Custom Menu
+                            Options'] %}
+                            {% set half_len = (feature_list|length / 2)|round(0, 'ceil')|int %}
+                            <div class="col-md-6">
+                                <ul class="list-unstyled mb-0" style="line-height: 2.2;">
+                                    {% for fp in feature_list[:half_len] %}
+                                    {% if fp.strip() %}
+                                    <li><i class="fas fa-check text-gold me-2"></i> {{ fp.strip() }}</li>
+                                    {% endif %}
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <ul class="list-unstyled mb-0" style="line-height: 2.2;">
+                                    {% for fp in feature_list[half_len:] %}
+                                    {% if fp.strip() %}
+                                    <li><i class="fas fa-check text-gold me-2"></i> {{ fp.strip() }}</li>
+                                    {% endif %}
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </label>
+
+                <!-- Review Modal for {{ catering.name }} -->
+                <div class="modal fade" id="cateringReviewModal{{ catering.id }}" tabindex="-1"
+                    aria-labelledby="cateringReviewModalLabel{{ catering.id }}" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+                        <div class="modal-content rounded-4 border-0 shadow">
+                            <div class="modal-header border-bottom-0 pb-0">
+                                <h5 class="modal-title font-heading fw-bold"
+                                    id="cateringReviewModalLabel{{ catering.id }}">{{ catering.name }} Reviews</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                    aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body pt-3">
+                                {% if current_user.is_authenticated and current_user.role == 'customer' %}
+                                <div class="card border-0 bg-light rounded-4 mb-4 p-3 shadow-sm">
+                                    <h6 class="fw-bold mb-2 small text-muted">Leave a Review</h6>
+                                    <form
+                                        action="{{ url_for('main.submit_review', entity_type='catering', entity_id=catering.id) }}"
+                                        method="POST">
+                                        <div class="mb-2">
+                                            <select name="rating"
+                                                class="form-select form-select-sm border-0 shadow-none rounded-3"
+                                                required>
+                                                <option value="5">⭐⭐⭐⭐⭐ (5/5)</option>
+                                                <option value="4">⭐⭐⭐⭐ (4/5)</option>
+                                                <option value="3">⭐⭐⭐ (3/5)</option>
+                                                <option value="2">⭐⭐ (2/5)</option>
+                                                <option value="1">⭐ (1/5)</option>
+                                            </select>
+                                        </div>
+                                        <div class="mb-2">
+                                            <textarea name="comment"
+                                                class="form-control form-control-sm border-0 shadow-none rounded-3"
+                                                rows="2" placeholder="How was the food?"></textarea>
+                                        </div>
+                                        <button type="submit"
+                                            class="btn btn-gold btn-sm text-white fw-bold px-3 py-1 rounded-pill">Submit
+                                            Review</button>
+                                    </form>
+                                </div>
+                                {% endif %}
+
+                                {% if approved_reviews %}
+                                {% for rev in approved_reviews %}
+                                <div class="d-flex mb-3 pb-3 border-bottom">
+                                    <div class="rounded-circle bg-gold text-white d-flex align-items-center justify-content-center fw-bold me-3 shadow-none"
+                                        style="width: 35px; height: 35px; flex-shrink: 0; font-size: 0.9rem;">
+                                        {{ rev.user.name[:1].upper() }}
+                                    </div>
+                                    <div class="w-100">
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <h6 class="fw-bold mb-0 small">{{ rev.user.name }}</h6>
+                                            <span class="text-warning" style="font-size: 0.8rem;">
+                                                {% for i in range(rev.rating) %}<i class="fas fa-star"></i>{% endfor %}
+                                            </span>
+                                        </div>
+                                        <p class="text-muted mb-1" style="font-size: 0.75rem;">{{
+                                            rev.created_at.strftime('%B %d, %Y') }}</p>
+                                        <p class="mb-0 text-secondary small">{{ rev.comment }}</p>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                                {% else %}
+                                <div class="text-center py-4">
+                                    <i class="far fa-comments fa-2x text-muted opacity-25 mb-2"></i>
+                                    <p class="text-muted small">No reviews yet for this package.</p>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="text-center py-5 text-muted">No catering packages available.</div>
+                {% endfor %}
+                <!-- Custom Package Card (Build Your Own) -->
+                <input type="radio" name="selected_catering" id="cat_radio_custom" value="custom"
+                    class="d-none" onchange="toggleCustomMenuSection(true)">
+                <label for="cat_radio_custom" class="w-100 catering-package-label" data-type="custom_all">
+                    <div class="card border-2 shadow-sm rounded-4 p-4 catering-package-card w-100"
+                        style="border: 2px dashed var(--gold, #d4af37) !important;">
+                        
+                        <div class="catering-card-details">
+                            <span class="badge mb-2 text-white" style="background: var(--gold, #d4af37); font-size: 0.75rem; font-weight: 600; padding: 6px 12px; border-radius: 50px;">Customizer</span>
+                            <h3 class="font-heading fw-bold mb-1" style="color: #997400;">Custom Menu Package</h3>
+                            <p class="text-muted small mb-0">Build your own menu on a separate page by selecting your favorite starters, main courses, desserts, and drinks.</p>
+                        </div>
+                        <div class="package-price-badge">
+                            <h3 class="text-gold fw-bold mb-0">₹300+</h3>
+                            <span class="text-muted small">estimated per plate</span>
+                        </div>
+                    </div>
+                </label>
+
+            </div>
+        </div>
+
+        <!-- Right Column: Order Summary (Sticky) -->
+        <div class="col-lg-4">
+            <div class="booking-card-sticky premium-summary-card"
+                style="position: sticky; top: 120px;">
+                <h4 class="premium-summary-header">Order Summary</h4>
+
+                <form method="POST" action="{{ url_for('main.submit_catering_selection') }}">
+                    <!-- Store the hall_id we came from, if any -->
+                    <input type="hidden" name="hall_id" value="{{ hall_id }}">
+                    <input type="hidden" name="catering_id" id="final_catering_id" value="">
+                    
+                    <!-- Hidden fields for custom package data -->
+                    <input type="hidden" name="is_custom" id="is_custom" value="false">
+                    <input type="hidden" name="custom_price" id="custom_price" value="0">
+                    <input type="hidden" name="custom_items" id="custom_items" value="">
+
+                    <div class="mb-4">
+                        <label class="form-label text-dark fw-bold small" style="font-size: 0.85rem; letter-spacing: 0.02em;">Number of Guests</label>
+                        <div class="guest-stepper-container">
+                            <button type="button" class="stepper-btn" onclick="updateGuests(-50)"><i
+                                    class="fas fa-minus"></i></button>
+                            <div class="text-center">
+                                <span class="guest-count-value" id="guestCountDisplay">200</span>
+                                <span class="guest-count-label d-block">guests</span>
+                            </div>
+                            <button type="button" class="stepper-btn" onclick="updateGuests(50)"><i
+                                    class="fas fa-plus"></i></button>
+                        </div>
+                    </div>
+
+                    <div class="summary-breakdown-box d-none" id="summaryDetails">
+                        <div class="summary-item-row">
+                            <span class="summary-item-label" id="summaryName">Selected Package</span>
+                            <span class="summary-item-value text-end" id="summaryPrice">₹0</span>
+                        </div>
+                        <div class="summary-item-row">
+                            <span class="summary-item-label">Total Guests:</span>
+                            <span class="summary-item-value text-end" id="summaryGuestsDisplay">200</span>
+                        </div>
+                    </div>
+
+                    <div class="total-price-box d-none" id="summaryTotalBox">
+                        <span class="total-price-label">Estimated Total:</span>
+                        <span class="total-price-value" id="summaryTotal">₹0</span>
+                    </div>
+
+                    <button type="submit" id="btnSubmitPackage"
+                        class="btn-confirm-selection" disabled>Select a Package</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Catering specific overrides */
+    .catering-package-card {
+        border: 1px solid #f1f1f1 !important;
+        transition: transform 0.2s, box-shadow 0.2s !important;
+        cursor: pointer !important;
+        position: relative !important;
+    }
+
+    .catering-package-card:hover {
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08) !important;
+        transform: translateY(-2px);
+    }
+
+    input[type="radio"]:checked + label.catering-package-label .catering-package-card {
+        border: 2px solid var(--gold) !important;
+        background-color: #fdfaf5 !important;
+    }
+
+    .catering-card-details {
+        padding-right: 150px;
+    }
+
+    .package-price-badge {
+        position: absolute;
+        top: 1.5rem;
+        right: 1.5rem;
+        text-align: right;
+    }
+
+    @media (max-width: 768px) {
+        .catering-card-details {
+            padding-right: 0;
+        }
+        .package-price-badge {
+            position: static !important;
+            text-align: left !important;
+            margin-top: 1rem;
+        }
+    }
+
+    /* PREMIUM ORDER SUMMARY STYLES */
+    .premium-summary-card {
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(254, 252, 247, 0.98) 100%) !important;
+        border: 1px solid rgba(212, 175, 55, 0.25) !important;
+        border-radius: 20px !important;
+        box-shadow: 0 12px 30px rgba(212, 175, 55, 0.07), 0 4px 12px rgba(0, 0, 0, 0.02) !important;
+        padding: 1.75rem !important;
+        transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1) !important;
+    }
+
+    .premium-summary-card:hover {
+        box-shadow: 0 16px 36px rgba(212, 175, 55, 0.12), 0 6px 16px rgba(0, 0, 0, 0.04) !important;
+        border-color: rgba(212, 175, 55, 0.4) !important;
+    }
+
+    .premium-summary-header {
+        font-family: var(--font-heading, 'Playfair Display', serif) !important;
+        color: #806000 !important;
+        font-weight: 700 !important;
+        font-size: 1.4rem !important;
+        letter-spacing: 0.02em !important;
+        border-bottom: 2px solid rgba(212, 175, 55, 0.15) !important;
+        padding-bottom: 0.75rem !important;
+        margin-bottom: 1.25rem !important;
+    }
+
+    .guest-stepper-container {
+        background-color: rgba(212, 175, 55, 0.025) !important;
+        border: 1px solid rgba(212, 175, 55, 0.12) !important;
+        border-radius: 14px !important;
+        padding: 0.85rem 1.25rem !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        transition: all 0.2s ease !important;
+    }
+
+    .guest-stepper-container:focus-within,
+    .guest-stepper-container:hover {
+        background-color: rgba(212, 175, 55, 0.05) !important;
+        border-color: rgba(212, 175, 55, 0.25) !important;
+    }
+
+    .stepper-btn {
+        width: 36px !important;
+        height: 36px !important;
+        border-radius: 50% !important;
+        border: 1px solid rgba(212, 175, 55, 0.2) !important;
+        background-color: #ffffff !important;
+        color: #997400 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        cursor: pointer !important;
+        transition: all 0.2s ease !important;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05) !important;
+    }
+
+    .stepper-btn:hover {
+        background-color: #d4af37 !important;
+        color: #ffffff !important;
+        border-color: #d4af37 !important;
+        transform: scale(1.08) !important;
+        box-shadow: 0 4px 10px rgba(212, 175, 55, 0.25) !important;
+    }
+
+    .guest-count-value {
+        font-family: var(--font-body, 'Outfit', sans-serif) !important;
+        font-size: 1.6rem !important;
+        font-weight: 800 !important;
+        color: #997400 !important;
+        line-height: 1 !important;
+    }
+
+    .guest-count-label {
+        font-size: 0.75rem !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.05em !important;
+        color: #777 !important;
+        font-weight: 600 !important;
+    }
+
+    .summary-breakdown-box {
+        background-color: rgba(0, 0, 0, 0.012) !important;
+        border: 1px solid rgba(0, 0, 0, 0.025) !important;
+        border-radius: 12px !important;
+        padding: 1.1rem !important;
+        margin-bottom: 1.25rem !important;
+    }
+
+    .summary-item-row {
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        margin-bottom: 0.75rem !important;
+        font-size: 0.95rem !important;
+    }
+
+    .summary-item-row:last-child {
+        margin-bottom: 0 !important;
+    }
+
+    .summary-item-label {
+        color: #666 !important;
+        font-weight: 500 !important;
+    }
+
+    .summary-item-value {
+        color: #111 !important;
+        font-weight: 600 !important;
+    }
+
+    .total-price-box {
+        background: linear-gradient(135deg, rgba(212, 175, 55, 0.08) 0%, rgba(186, 147, 34, 0.08) 100%) !important;
+        border: 1px solid rgba(212, 175, 55, 0.2) !important;
+        border-radius: 12px !important;
+        padding: 1.1rem 1.25rem !important;
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        margin-bottom: 1.25rem !important;
+        transition: all 0.3s ease !important;
+    }
+
+    .total-price-box:hover {
+        background: linear-gradient(135deg, rgba(212, 175, 55, 0.12) 0%, rgba(186, 147, 34, 0.12) 100%) !important;
+    }
+
+    .total-price-label {
+        font-family: var(--font-heading, 'Playfair Display', serif) !important;
+        font-weight: 700 !important;
+        color: #806000 !important;
+        font-size: 1.1rem !important;
+    }
+
+    .total-price-value {
+        font-family: var(--font-body, 'Outfit', sans-serif) !important;
+        font-weight: 850 !important;
+        color: #997400 !important;
+        font-size: 1.8rem !important;
+        text-shadow: 0 2px 4px rgba(212, 175, 55, 0.1) !important;
+    }
+
+    .btn-confirm-selection {
+        width: 100% !important;
+        border-radius: 50px !important;
+        padding: 12px 24px !important;
+        font-family: var(--font-body, 'Outfit', sans-serif) !important;
+        font-weight: 700 !important;
+        font-size: 1.05rem !important;
+        letter-spacing: 0.03em !important;
+        border: none !important;
+        background: linear-gradient(135deg, #d4af37 0%, #b89322 100%) !important;
+        color: #ffffff !important;
+        cursor: pointer !important;
+        box-shadow: 0 4px 15px rgba(212, 175, 55, 0.2) !important;
+        transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1) !important;
+    }
+
+    .btn-confirm-selection:hover:not(:disabled) {
+        transform: translateY(-2px) !important;
+        box-shadow: 0 8px 25px rgba(212, 175, 55, 0.35) !important;
+        filter: brightness(1.05) !important;
+    }
+
+    .btn-confirm-selection:active:not(:disabled) {
+        transform: translateY(0) !important;
+    }
+
+    .btn-confirm-selection:disabled {
+        background: #e2e2e2 !important;
+        color: #a0a0a0 !important;
+        box-shadow: none !important;
+        cursor: not-allowed !important;
+    }
+</style>
+
+<script>
+    let guestCount = 200;
+    let currentPricePerPlate = 0;
+
+    function switchTab(type) {
+        // Handle tab styling
+        const tabVeg = document.getElementById('tabVeg');
+        const tabNonVeg = document.getElementById('tabNonVeg');
+
+        if (type === 'veg') {
+            tabVeg.className = 'w-50 text-center py-3 bg-white fw-bold active-tab';
+            tabVeg.style.borderBottom = '3px solid #2c5e3b';
+            tabVeg.style.color = '#2c5e3b';
+
+            tabNonVeg.className = 'w-50 text-center py-3 text-muted inactive-tab';
+            tabNonVeg.style.borderBottom = 'none';
+            tabNonVeg.style.color = '';
+        } else {
+            tabNonVeg.className = 'w-50 text-center py-3 bg-white fw-bold active-tab';
+            tabNonVeg.style.borderBottom = '3px solid #d97736';
+            tabNonVeg.style.color = '#d97736';
+
+            tabVeg.className = 'w-50 text-center py-3 text-muted inactive-tab';
+            tabVeg.style.borderBottom = 'none';
+            tabVeg.style.color = '';
+        }
+
+        // Filter cards
+        const labels = document.querySelectorAll('.catering-package-label');
+        labels.forEach(label => {
+            const labelType = label.getAttribute('data-type');
+            if (labelType === type || labelType === 'custom_all') {
+                label.style.display = 'block';
+            } else {
+                label.style.display = 'none';
+            }
+        });
+
+        // Filter custom non-veg items
+        const nonVegItems = document.querySelectorAll('.non-veg-item');
+        nonVegItems.forEach(item => {
+            if (type === 'veg') {
+                item.style.setProperty('display', 'none', 'important');
+                const cb = item.querySelector('.custom-item-checkbox');
+                if (cb) cb.checked = false;
+            } else {
+                item.style.removeProperty('display');
+            }
+        });
+        calculateCustomPrice();
+    }
+
+    // Call on load to setup initial state
+    document.addEventListener('DOMContentLoaded', () => {
+        switchTab('veg');
+    });
+
+    function updateGuests(change) {
+        guestCount = Math.max(50, guestCount + change); // Keep minimum 50
+        document.getElementById('guestCountDisplay').innerText = guestCount;
+        
+        const summaryGuestsDisplay = document.getElementById('summaryGuestsDisplay');
+        if (summaryGuestsDisplay) {
+            summaryGuestsDisplay.innerText = guestCount;
+        }
+        
+        calculateTotal();
+    }
+
+    function toggleCustomMenuSection(isSelected) {
+        if (isSelected) {
+            const hallId = document.querySelector('input[name="hall_id"]').value;
+            window.location.href = "/catering/customizer?hall_id=" + hallId;
+        }
+    }
+
+    function updateOrderSummary(name, price) {
+        currentPricePerPlate = price;
+        toggleCustomMenuSection(false);
+
+        // Update hidden input for backend form submission
+        const selectedRadio = document.querySelector('input[name="selected_catering"]:checked');
+        if (selectedRadio) {
+            document.getElementById('final_catering_id').value = selectedRadio.value;
+        }
+
+        // Show breakdown
+        document.getElementById('summaryDetails').classList.remove('d-none');
+        document.getElementById('summaryTotalBox').classList.remove('d-none');
+        document.getElementById('summaryName').innerText = name + ' (per plate)';
+        document.getElementById('summaryPrice').innerText = '₹' + price.toLocaleString();
+
+        const summaryGuestsDisplay = document.getElementById('summaryGuestsDisplay');
+        if (summaryGuestsDisplay) {
+            summaryGuestsDisplay.innerText = guestCount;
+        }
+
+        // Enable button
+        const btn = document.getElementById('btnSubmitPackage');
+        btn.disabled = false;
+
+        calculateTotal();
+    }
+
+    // Inline custom price calculation is removed since it's now handled on the dedicated customizer page.
+
+    function calculateTotal() {
+        if (currentPricePerPlate > 0) {
+            const total = guestCount * currentPricePerPlate;
+            document.getElementById('summaryTotal').innerText = '₹' + total.toLocaleString();
+        } else {
+            document.getElementById('summaryTotal').innerText = '₹0';
+        }
+    }
+</script>
+{% include 'shared/footer.html' %}

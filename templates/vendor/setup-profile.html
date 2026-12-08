@@ -1,0 +1,78 @@
+{% include 'shared/navbar.html' %}
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white border-bottom p-4">
+                    <h3 class="font-heading mb-0">Setup Vendor Profile</h3>
+                    <p class="text-muted mb-0 mt-1">Provide your service details to start receiving bookings.</p>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST" action="{{ url_for('vendor.vendor_setup_profile') }}" enctype="multipart/form-data">
+                        <div class="mb-4">
+                            <label class="form-label fw-bold small text-muted">Business/Service Name *</label>
+                            <input type="text" name="name" class="form-control" required
+                                placeholder="e.g. Elegance Photography" value="{{ current_user.name }}">
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label fw-bold small text-muted">Service Category *</label>
+                                <select name="category" class="form-select" required>
+                                    <option value="" disabled selected>Select Category</option>
+                                    <option value="Photography">Photography & Videography</option>
+                                    <option value="Decoration">Decoration & Styling</option>
+                                    <option value="Catering">Catering Services</option>
+                                    <option value="Makeup">Makeup & Hair</option>
+                                    <option value="Music">Music & Entertainment</option>
+                                    <option value="Other">Other Services</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label fw-bold small text-muted">Starting Price (₹) *</label>
+                                <input type="number" name="price" class="form-control" required placeholder="e.g. 5000"
+                                    min="0">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label fw-bold small text-muted">Contact Number *</label>
+                                <input type="text" name="contact_number" class="form-control" required
+                                    placeholder="10-digit mobile number">
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label fw-bold small text-muted">Business Email</label>
+                                <input type="email" name="email" class="form-control" value="{{ current_user.email }}">
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold small text-muted">Description & Details *</label>
+                            <textarea name="description" class="form-control" rows="4" required
+                                placeholder="Describe your services, experience, and what's included..."></textarea>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold small text-muted">Feature Image (Optional)</label>
+                            <input type="file" name="image" class="form-control" accept="image/*">
+                            <div class="form-text">Upload a high-quality image representing your work.</div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold small text-muted">Portfolio/Social Links (Optional)</label>
+                            <input type="text" name="portfolio" class="form-control"
+                                placeholder="e.g. https://instagram.com/yourhandle">
+                        </div>
+
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-warning py-3 fw-bold text-uppercase"
+                                style="letter-spacing: 1px;">Complete Profile Setup</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% include 'shared/footer.html' %}
