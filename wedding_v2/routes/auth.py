@@ -80,7 +80,7 @@ def login():
                 flash(f'Verification code is: {otp}', 'info')
             else:
                 try:
-                    msg = Message(subject="Smart Wedding Login Verification",
+                    msg = Message(subject="Everluxe Weddings Login Verification",
                                 recipients=[email],
                                 body=f"Your login verification code is: {otp}\n\nPlease enter this code to complete your login.")
                     mail.send(msg)
@@ -179,7 +179,7 @@ def resend_otp():
         })
     else:
         try:
-            msg = Message(subject="Smart Wedding Login Verification (New Code)",
+            msg = Message(subject="Everluxe Weddings Login Verification (New Code)",
                         recipients=[user.email],
                         body=f"Your new login verification code is: {otp}\n\nThis code expires in 1 minute.")
             mail.send(msg)
@@ -245,7 +245,7 @@ def forgot_password():
             else:
                 # Actual Email Sending
                 try:
-                    msg = Message(subject="Smart Wedding Password Reset",
+                    msg = Message(subject="Everluxe Weddings Password Reset",
                                   recipients=[email],
                                   body=f"Your password reset OTP is: {otp}\n\nUse this code to reset your password.")
                     mail.send(msg)
